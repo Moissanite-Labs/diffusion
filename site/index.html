@@ -775,6 +775,7 @@ const L1 = latchGroup($('#stages'), 3, 32, $('#lread'));
 const L2 = latchGroup($('#gatefig'), 9, 24, null);
 for (const [id, on] of [['#hy-on', true], ['#hy-off', false]]) $(id).addEventListener('click', () => {
   HYST = on; $('#hy-on').setAttribute('aria-pressed', on); $('#hy-off').setAttribute('aria-pressed', !on);
+  L1.lastP = L2.lastP = -1;   // the frame loop only redraws a settled figure when invalidated (always the case under reduced motion)
 });
 
 /* Theorem 2: three coupled latches */
