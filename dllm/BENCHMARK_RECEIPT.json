@@ -1,0 +1,774 @@
+{
+  "upstream": {
+    "name": "fredzzp/open-dcoder-0.5B",
+    "revision": "d0d86d5b99960c05258bb1f8265dd91564dbac67",
+    "bf16": {
+      "sha256": "59c1a005f4b672bdd3bbdab6258b283dff3b87bab5cc4bbc0d479e8388f77b6e",
+      "size": 1260367448,
+      "pointerSize": 135
+    },
+    "stored_parameters": 630167424,
+    "unique_parameters": 494032768,
+    "tied_head_duplicated_on_disk": true
+  },
+  "release": {
+    "weights_sha256": "25964c58f00ab93d49685d3bbc1683a54ec378f213f8173b9cea9a6df989155f",
+    "kernel_source_sha256": "0e041ec5c5646b09b9095fbfcad4a0156aabde82c4e3898208237fe7ec23f1be",
+    "runner_sha256": "c95c3d24a11867f3a833d8dd0cf3b1b91b10a2aa4cb88d56efe965441a58de79",
+    "format": "G32 signed INT4, G128 INT8 protected blocks and tied table, FP16 scales, BF16 norms and biases"
+  },
+  "paper_2_tomography": {
+    "columns": [
+      "layer",
+      "top_49_down_input_energy_percent",
+      "rms_max_over_median",
+      "base_q4_single_block_kl_millinats"
+    ],
+    "calibration": [
+      "unique_words",
+      "count_runs"
+    ],
+    "masked_per_function": 32,
+    "stats": [
+      [
+        0,
+        84.71283721923828,
+        170.35928344726562,
+        1.123587399152565
+      ],
+      [
+        1,
+        24.185176849365234,
+        19.50429344177246,
+        0.11264107255930077
+      ],
+      [
+        2,
+        22.833141326904297,
+        15.922101020812988,
+        0.06369962481624547
+      ],
+      [
+        3,
+        27.296674728393555,
+        25.16817855834961,
+        0.07271072389263458
+      ],
+      [
+        4,
+        41.44563674926758,
+        46.224456787109375,
+        0.3976657786140998
+      ],
+      [
+        5,
+        25.072477340698242,
+        15.202258110046387,
+        0.13596310636312892
+      ],
+      [
+        6,
+        24.260284423828125,
+        15.29153060913086,
+        0.1611524350772402
+      ],
+      [
+        7,
+        26.03786849975586,
+        15.994775772094727,
+        0.11541429838696364
+      ],
+      [
+        8,
+        17.33665657043457,
+        16.344928741455078,
+        0.09926736661706517
+      ],
+      [
+        9,
+        17.819046020507812,
+        11.990044593811035,
+        0.12089823137085551
+      ],
+      [
+        10,
+        12.453142166137695,
+        8.926257133483887,
+        0.15665581888139143
+      ],
+      [
+        11,
+        14.466536521911621,
+        12.951767921447754,
+        0.21205556879379925
+      ],
+      [
+        12,
+        12.026022911071777,
+        9.185539245605469,
+        0.2162144805322868
+      ],
+      [
+        13,
+        11.273350715637207,
+        6.503246784210205,
+        0.432812075214992
+      ],
+      [
+        14,
+        15.052541732788086,
+        15.430643081665039,
+        0.3091154604651837
+      ],
+      [
+        15,
+        17.974512100219727,
+        12.226329803466797,
+        0.5219988944404806
+      ],
+      [
+        16,
+        19.64972496032715,
+        20.441219329833984,
+        0.5297900493695036
+      ],
+      [
+        17,
+        24.58616828918457,
+        23.73833465576172,
+        0.3385912550329949
+      ],
+      [
+        18,
+        18.120574951171875,
+        13.820393562316895,
+        0.5568330191302062
+      ],
+      [
+        19,
+        18.316410064697266,
+        12.057830810546875,
+        1.3522058968374144
+      ],
+      [
+        20,
+        23.793554306030273,
+        17.90110206604004,
+        0.8386275183841344
+      ],
+      [
+        21,
+        29.018163681030273,
+        26.272319793701172,
+        0.5734559856808021
+      ],
+      [
+        22,
+        28.390439987182617,
+        29.276987075805664,
+        0.6496028791971964
+      ],
+      [
+        23,
+        66.63044738769531,
+        126.00923919677734,
+        2.556870659250034
+      ]
+    ],
+    "vb": [
+      23,
+      19,
+      0,
+      20,
+      22,
+      21,
+      18,
+      16,
+      15,
+      13,
+      4
+    ],
+    "rand": [
+      12,
+      7,
+      9,
+      14,
+      2,
+      8,
+      11,
+      10,
+      6,
+      3,
+      5
+    ],
+    "positions": 129
+  },
+  "quantization": {
+    "metric": "Full-vocabulary KL(FP32 || expanded) in nats. Mean in mask order. bytes is payload, file includes header.",
+    "mask_percent": [
+      20,
+      50,
+      80
+    ],
+    "paired_order": [
+      "insertion_sort",
+      "partition",
+      "longest_word",
+      "matrix_sum"
+    ],
+    "arms": {
+      "Base-Q4": {
+        "bytes": 339682304,
+        "file": 339732528,
+        "paired": {
+          "20": [
+            0.0014671564972430576,
+            0.008642263867300638,
+            0.003976575354297167,
+            0.0015297780692659232
+          ],
+          "50": [
+            0.0026351842863136994,
+            0.49132699599376156,
+            0.008791464718626121,
+            0.014181000270264959
+          ],
+          "80": [
+            0.016620412838938795,
+            0.07139448228801078,
+            0.05617951208335988,
+            0.03519838499035191
+          ]
+        },
+        "mean": [
+          0.0039039434470266965,
+          0.1292336613172416,
+          0.04484819805016534
+        ],
+        "bf16_file_ratio": 3.7098815807239984
+      },
+      "RandProt-Q4": {
+        "bytes": 413996544,
+        "file": 414046648,
+        "paired": {
+          "20": [
+            0.001494001493943362,
+            0.008157927857399943,
+            0.004716311840965705,
+            0.001507415047253887
+          ],
+          "50": [
+            0.0027165223722461778,
+            0.4682511984051154,
+            0.009004060249620137,
+            0.010700829538447873
+          ],
+          "80": [
+            0.015318564586936007,
+            0.04330607438990774,
+            0.0423474993416453,
+            0.027450296228935925
+          ]
+        },
+        "mean": [
+          0.003968914059890724,
+          0.1226681526413574,
+          0.03210560863685624
+        ],
+        "bf16_file_ratio": 3.044022827109085
+      },
+      "PCWSC-VB": {
+        "bytes": 413996544,
+        "file": 414046648,
+        "paired": {
+          "20": [
+            4.4654605167356476e-05,
+            0.00046472146481251164,
+            0.00012057321392310263,
+            0.0003611696386712616
+          ],
+          "50": [
+            0.00014372511886589595,
+            0.0031729415472275886,
+            0.00048678654222563783,
+            0.0008792489266067335
+          ],
+          "80": [
+            0.0038854952850543843,
+            0.009570216162305984,
+            0.0048882057666827725,
+            0.006425047119238139
+          ]
+        },
+        "mean": [
+          0.0002477797306435581,
+          0.001170675533731464,
+          0.00619224108332032
+        ],
+        "bf16_file_ratio": 3.044022827109085
+      },
+      "H128-PCWSC-VB": {
+        "bytes": 413996544,
+        "file": 414046648,
+        "paired": {
+          "20": [
+            0.00011923575325538972,
+            0.001285530858310869,
+            0.0005657761071904474,
+            0.0003212626226836386
+          ],
+          "50": [
+            0.0007203803615238773,
+            0.008880849247544427,
+            0.0011832672011312163,
+            0.002801205645959398
+          ],
+          "80": [
+            0.006214413107423503,
+            0.0162641627034237,
+            0.013996750527399241,
+            0.009951413326293228
+          ]
+        },
+        "mean": [
+          0.0005729513353600862,
+          0.00339642561403973,
+          0.011606684916134917
+        ],
+        "bf16_file_ratio": 3.044022827109085
+      }
+    },
+    "random_over_pc": [
+      16.017912561218253,
+      104.78407475584581,
+      5.184812445907065
+    ],
+    "unique_bf16_payload_to_pc_file": 2.3863628428649903
+  },
+  "python_pass_at_1": {
+    "task_order": [
+      "is_prime",
+      "fibonacci",
+      "count_vowels",
+      "binary_search",
+      "flatten",
+      "is_palindrome",
+      "gcd",
+      "running_sum",
+      "first_unique_char",
+      "rotate_right"
+    ],
+    "canvas": 65,
+    "first_seed": 23600,
+    "protocol": "One completion per prompt. Execute first indented body in isolation. D2 averages distinct nonpad bigrams per answer. Count pads over 650 slots. Seconds sum sampling only, excluding load, tokenization, grading. Passed indices are zero-based.",
+    "comparison": "The four-thread packed run is compared with saved eight-thread results from an earlier session. Host load varied. This ratio is descriptive.",
+    "tau": 0.4,
+    "temperature": 0.2,
+    "results": {
+      "FP32 Stock-64": {
+        "d2": 0.8426779313876087,
+        "fallbacks": 0,
+        "nfe": 640,
+        "pads": 17,
+        "passed": [
+          8
+        ],
+        "passes": 1,
+        "seconds": 259.61185370991006,
+        "pass_at_1": 0.1,
+        "pad_fraction": 0.026153846153846153,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 1.0,
+        "d2_vs_stock64": 1.0
+      },
+      "FP32 Stock-32": {
+        "d2": 0.8370967741935484,
+        "fallbacks": 0,
+        "nfe": 320,
+        "pads": 20,
+        "passed": [
+          4,
+          6
+        ],
+        "passes": 2,
+        "seconds": 132.08632875978947,
+        "pass_at_1": 0.2,
+        "pad_fraction": 0.03076923076923077,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 1.9654710381271698,
+        "d2_vs_stock64": 0.9933768798420175
+      },
+      "FP32 PACT": {
+        "d2": 0.8365079365079365,
+        "fallbacks": 22,
+        "nfe": 284,
+        "pads": 10,
+        "passed": [
+          1,
+          5,
+          6
+        ],
+        "passes": 3,
+        "seconds": 111.10390556976199,
+        "pass_at_1": 0.3,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 2.3366582153756976,
+        "d2_vs_stock64": 0.9926781102840652
+      },
+      "FP32 A1-Random": {
+        "d2": 0.7888888888888889,
+        "fallbacks": 0,
+        "nfe": 284,
+        "pads": 10,
+        "passed": [
+          4,
+          7
+        ],
+        "passes": 2,
+        "seconds": 113.41955857072026,
+        "pass_at_1": 0.2,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 2.288951367660586,
+        "d2_vs_stock64": 0.9361689199453137
+      },
+      "FP32 A2-DSSC": {
+        "d2": 0.7984126984126985,
+        "fallbacks": 0,
+        "nfe": 217,
+        "pads": 10,
+        "passed": [
+          1,
+          4,
+          6
+        ],
+        "passes": 3,
+        "seconds": 60.21617009700276,
+        "pass_at_1": 0.3,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 4.311331213720485,
+        "d2_vs_stock64": 0.9474707580130641
+      },
+      "Expanded PCWSC-VB PACT": {
+        "d2": 0.8412698412698413,
+        "fallbacks": 18,
+        "nfe": 276,
+        "pads": 10,
+        "passed": [
+          5,
+          6,
+          8
+        ],
+        "passes": 3,
+        "seconds": 105.76410376070999,
+        "pass_at_1": 0.3,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 2.454631056083818,
+        "d2_vs_stock64": 0.9983290293179403
+      },
+      "Expanded Base-Q4 PACT": {
+        "d2": 0.7841269841269841,
+        "fallbacks": 24,
+        "nfe": 296,
+        "pads": 10,
+        "passed": [
+          1,
+          6,
+          7
+        ],
+        "passes": 3,
+        "seconds": 127.59497201396152,
+        "pass_at_1": 0.3,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 2.0346558301803865,
+        "d2_vs_stock64": 0.9305180009114387
+      },
+      "Expanded RandProt-Q4 PACT": {
+        "d2": 0.8158730158730159,
+        "fallbacks": 23,
+        "nfe": 305,
+        "pads": 10,
+        "passed": [
+          6
+        ],
+        "passes": 1,
+        "seconds": 117.31692811707035,
+        "pass_at_1": 0.1,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 8,
+        "speedup_vs_saved_stock64": 2.2129104288414703,
+        "d2_vs_stock64": 0.9681907944706062
+      },
+      "Packed PCWSC-VB PACT": {
+        "d2": 0.8412698412698413,
+        "fallbacks": 18,
+        "nfe": 276,
+        "pads": 10,
+        "passed": [
+          5,
+          6,
+          8
+        ],
+        "passes": 3,
+        "seconds": 103.9552673054859,
+        "pass_at_1": 0.3,
+        "pad_fraction": 0.015384615384615385,
+        "threads": 4,
+        "speedup_vs_saved_stock64": 2.497341986019884,
+        "d2_vs_stock64": 0.9983290293179403
+      }
+    },
+    "packed_matching_expanded_answers": 10,
+    "packed_tasks": [
+      {
+        "i": 0,
+        "nfe": 22,
+        "s": 8.128826920874417,
+        "pad": 1,
+        "d2": 0.7301587301587301,
+        "pass": false
+      },
+      {
+        "i": 1,
+        "nfe": 16,
+        "s": 6.631255325861275,
+        "pad": 1,
+        "d2": 0.7142857142857143,
+        "pass": false
+      },
+      {
+        "i": 2,
+        "nfe": 36,
+        "s": 13.345657185884193,
+        "pad": 1,
+        "d2": 0.9682539682539683,
+        "pass": false
+      },
+      {
+        "i": 3,
+        "nfe": 24,
+        "s": 9.08129765605554,
+        "pad": 1,
+        "d2": 0.8888888888888888,
+        "pass": false
+      },
+      {
+        "i": 4,
+        "nfe": 50,
+        "s": 17.426150323823094,
+        "pad": 1,
+        "d2": 0.7777777777777778,
+        "pass": false
+      },
+      {
+        "i": 5,
+        "nfe": 21,
+        "s": 7.778502117143944,
+        "pad": 1,
+        "d2": 0.9047619047619048,
+        "pass": true
+      },
+      {
+        "i": 6,
+        "nfe": 33,
+        "s": 12.27855362999253,
+        "pad": 1,
+        "d2": 0.9523809523809523,
+        "pass": true
+      },
+      {
+        "i": 7,
+        "nfe": 27,
+        "s": 11.36281319684349,
+        "pad": 1,
+        "d2": 0.9365079365079365,
+        "pass": false
+      },
+      {
+        "i": 8,
+        "nfe": 18,
+        "s": 6.483698301017284,
+        "pad": 1,
+        "d2": 0.7301587301587301,
+        "pass": true
+      },
+      {
+        "i": 9,
+        "nfe": 29,
+        "s": 11.438512647990137,
+        "pad": 1,
+        "d2": 0.8095238095238095,
+        "pass": false
+      }
+    ],
+    "repeat": "All packed traces matched on a second run. First run excluded from timing due to concurrent verification."
+  },
+  "cpu_benchmark": {
+    "cpu": "Intel Core i9-11900H",
+    "cores": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "threads": 4,
+    "sites": 86,
+    "predictions": 64,
+    "warmups": 1,
+    "trials": 5,
+    "protocol": "Sequential fresh processes in listed order. Median forward latency. Linux ru_maxrss through timed forwards including load and tiling. KL(expanded || packed) in nats. top counts matching argmax positions.",
+    "kernel": "AVX-512 FP32 FMA, 8 x 32 tile, 6-row tail at 86 sites, 128 x 32 per-thread decode panel, static OpenMP.",
+    "packages": {
+      "torch": "2.15.0",
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.3"
+    },
+    "build": "-std=c++20 -O3 -march=native -funroll-loops -fno-trapping-math -fopenmp -shared -fPIC",
+    "compiler": "g++ (GCC) 16.2.1 20260810",
+    "python": "3.12.16",
+    "previous": {
+      "FP32": {
+        "median_ms": 380.02302101813257,
+        "peak_KiB": 3768676,
+        "trials_seconds": [
+          0.41016023396514356,
+          0.3821652459446341,
+          0.37664326396770775,
+          0.38002302101813257,
+          0.3721294058486819
+        ]
+      },
+      "BF16": {
+        "median_ms": 810.8721950557083,
+        "peak_KiB": 1979464,
+        "trials_seconds": [
+          0.8085385109297931,
+          0.8159870367962867,
+          0.8281186439562589,
+          0.8108721950557083,
+          0.8106959750875831
+        ]
+      },
+      "Expanded": {
+        "median_ms": 382.3492699302733,
+        "peak_KiB": 4010252,
+        "trials_seconds": [
+          0.3823492699302733,
+          0.3857553009875119,
+          0.41466738283634186,
+          0.3755267742089927,
+          0.37278396310284734
+        ]
+      },
+      "Packed": {
+        "median_ms": 322.54738081246614,
+        "peak_KiB": 1408436,
+        "trials_seconds": [
+          0.2883693620096892,
+          0.32254738081246614,
+          0.3386667638551444,
+          0.36303226999007165,
+          0.2863822600338608
+        ],
+        "kl": 2.73290353836994e-11,
+        "top": 64,
+        "max_abs": 0.00013256072998046875,
+        "equal": false,
+        "speedup_vs_FP32": 1.1781928597928488,
+        "speedup_vs_BF16": 2.51396304323786,
+        "peak_fraction_saved": 0.6262783003898451
+      }
+    },
+    "current": {
+      "FP32": {
+        "median_ms": 320.12572209350765,
+        "peak_KiB": 3768380,
+        "trials_seconds": [
+          0.3072215209249407,
+          0.3262451330665499,
+          0.32012572209350765,
+          0.31149670598097146,
+          0.34349568490870297
+        ]
+      },
+      "BF16": {
+        "median_ms": 770.9401119500399,
+        "peak_KiB": 1979748,
+        "trials_seconds": [
+          0.7634228449314833,
+          0.7865357301197946,
+          0.7709401119500399,
+          0.7874427849892527,
+          0.7705814528744668
+        ]
+      },
+      "Expanded": {
+        "median_ms": 319.6232239715755,
+        "peak_KiB": 4010252,
+        "trials_seconds": [
+          0.3186115878634155,
+          0.32649331679567695,
+          0.3196232239715755,
+          0.32403165800496936,
+          0.3144999910145998
+        ]
+      },
+      "Packed": {
+        "median_ms": 240.32547301612794,
+        "peak_KiB": 1407320,
+        "trials_seconds": [
+          0.22244483907707036,
+          0.22966529405675828,
+          0.24512613215483725,
+          0.24261610000394285,
+          0.24032547301612794
+        ],
+        "kl": 2.73290353836994e-11,
+        "top": 64,
+        "max_abs": 0.00013256072998046875,
+        "equal": false,
+        "speedup_vs_FP32": 1.3320507313514136,
+        "speedup_vs_BF16": 3.207900112603973,
+        "peak_fraction_saved": 0.6265450936476682
+      }
+    }
+  },
+  "verification": {
+    "r4": [
+      "-I -B",
+      "-I -O -B",
+      "-I -B -W error"
+    ],
+    "r4_parity": true,
+    "parity_scope": "Regrade saved and live answers, gate calculations, replay packed probe, staged full PACT completion for first_unique_char.",
+    "audit_sha256": "5494be4902a0503d2e8c979a9fa85df150a4d91b620f3f6bda362271d413c5d6",
+    "cli_output_sha256": "3f7fc8a3f239731baf1f7ead7cf501fde5e12bde7817442b34f5663f2a980b48",
+    "bare_asserts": 0,
+    "python_files_checked": 25,
+    "staged_native": {
+      "kl": 2.73290353836994e-11,
+      "top": 64,
+      "comparisons": 104,
+      "sha256": "f1ba64d07f16b9cbdbcb7d4e5bce9459d65b35aa7bdad2fc0b4859f7bce762e5"
+    },
+    "staged_portable_x86": {
+      "kl": 3.4203089699089124e-11,
+      "top": 64,
+      "comparisons": 104,
+      "sha256": "8b855a04fb41bd8ac1d53444c739c31e17570673e0407d2c97c8d1eecfd226ce"
+    },
+    "other_smokes": [
+      "stock packed 2 steps",
+      "DSSC 2 steps packed and expanded identical text"
+    ]
+  },
+  "gates": {
+    "compression_and_quality": true,
+    "sampling": true,
+    "packed_cpu": true
+  }
+}
