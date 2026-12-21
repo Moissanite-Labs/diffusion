@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diffusion preview card</title>
+<meta name="robots" content="noindex">
+<!--
+  Source for og.png, the 1200 x 630 link-preview image used by index.html.
+  Regenerate with Playwright from the repository root:
+    node -e "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1200,height:630}});await p.goto('file://'+process.cwd()+'/site/card.html');await p.waitForFunction(()=>document.body.dataset.ready);await p.screenshot({path:'site/og.png'});await b.close()})()"
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0b0d0f;color:#e8ebee;font-family:Inter,sans-serif}
+.top{position:absolute;left:64px;right:64px;top:52px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+h1{font:600 64px/1.02 "Inter Tight",Inter,sans-serif;letter-spacing:-.015em;margin:0;max-width:11ch}
+.side{font-size:22px;line-height:1.4;color:#9ba5ae;max-width:430px;margin-top:8px}
+.side b{color:#e8ebee;font-weight:500}
+canvas{position:absolute;left:64px;top:262px;width:1072px;height:290px}
+.foot{position:absolute;left:64px;right:64px;bottom:30px;display:flex;justify-content:space-between;font-size:20px;color:#9ba5ae}
+.foot b{color:#ff5546;font-weight:500}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Every denoiser is a scan cycle</h1>
+  <p class="side">Diffusion models run as synchronous scan cycles, with fluid relaminarisation and bare-metal C++20. <b>Every figure diffuses into being as you scroll.</b></p>
+</div>
+<canvas id="c"></canvas>
+<div class="foot"><span>Moissanite Labs · research library and paper</span><span><b>420/420</b> exact checks · <b>447–757×</b> native speedup</span></div>
+<script>
+{
+// Same process as the site's hero: x_t = α_t x_0 + σ_t ε with α = cos(πt/2), σ = sin(πt/2), shown part-way along the path.
+const cv = document.getElementById('c'), d = 2, w = 1072, h = 290;
+cv.width = w * d; cv.height = h * d;
+const g = cv.getContext('2d'); g.scale(d, d);
+function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function draw() {
+  const cell = 10, C = Math.floor(w / cell), R = Math.floor(h / cell);
+  const m = document.createElement('canvas'); m.width = C; m.height = R;
+  const mg = m.getContext('2d'); mg.fillStyle = '#000'; mg.fillRect(0, 0, C, R); mg.fillStyle = '#fff';
+  let s = R * 0.95; mg.font = `600 ${s}px "Inter Tight", Inter, sans-serif`;
+  const mw = mg.measureText('diffusion').width; if (mw > C * 0.98) { s *= C * 0.98 / mw; mg.font = `600 ${s}px "Inter Tight", Inter, sans-serif`; }
+  mg.textAlign = 'center'; const mt = mg.measureText('diffusion');
+  mg.fillText('diffusion', C / 2, R / 2 + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2);
+  const px = mg.getImageData(0, 0, C, R).data, r = rng(11);
+  const t = 0.42, a = Math.cos(Math.PI * t / 2), sg = Math.sin(Math.PI * t / 2), rm = cell * 0.46;
+  const ox = (w - C * cell) / 2 + cell / 2, oy = (h - R * cell) / 2 + cell / 2;
+  const P0 = new Path2D(), P1 = new Path2D(), P2 = new Path2D();
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+    const i = y * C + x, X = ox + x * cell, Y = oy + y * cell;
+    const v = a * (2 * px[i * 4] / 255 - 1) + sg * gauss(r), b = Math.min(1, Math.max(0, (v + 1) / 2));
+    P0.rect(X - 0.9, Y - 0.9, 1.8, 1.8);
+    if (b < 0.04) continue;
+    const rr = rm * Math.sqrt(b), P = v > 1.35 ? P2 : P1;
+    P.moveTo(X + rr, Y); P.arc(X, Y, rr, 0, 6.2832);
+  }
+  g.fillStyle = 'rgba(155,165,174,.35)'; g.fill(P0);
+  g.fillStyle = '#e8ebee'; g.fill(P1);
+  g.fillStyle = '#ff5546'; g.fill(P2);
+  document.body.dataset.ready = '1';
+}
+document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
