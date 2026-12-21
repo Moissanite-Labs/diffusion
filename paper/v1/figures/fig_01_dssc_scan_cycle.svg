@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="530" viewBox="0 0 940 530">
+<text x="470.0" y="30.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="20.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">The synchronous scan cycle and the ordering audit</text>
+<text x="470.0" y="54.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">One diffusion step is one transaction on an immutable snapshot</text>
+<rect x="40.0" y="80.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="165.0" y="106.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">1. Read-All</text>
+<text x="165.0" y="125.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">freeze input, validate tags</text>
+<rect x="345.0" y="80.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="470.0" y="106.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">2. Compute</text>
+<text x="470.0" y="125.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">scores, target or velocity</text>
+<rect x="650.0" y="80.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="775.0" y="106.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">3. Relaminarise</text>
+<text x="775.0" y="125.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">task-specific filters</text>
+<rect x="650.0" y="190.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="775.0" y="216.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">4. Project</text>
+<text x="775.0" y="235.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">joint constraints if required</text>
+<rect x="345.0" y="190.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="470.0" y="216.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">5. Latch / Reset</text>
+<text x="470.0" y="235.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">hysteresis, dwell, priority</text>
+<rect x="40.0" y="190.0" width="250.0" height="64.0" fill="#edf3f6" stroke="#152e42" stroke-width="1.2" rx="8"/>
+<text x="165.0" y="216.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">6. Commit-All</text>
+<text x="165.0" y="235.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">verify, barrier, publish epoch</text>
+<line x1="290.0" y1="112.0" x2="345.0" y2="112.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="345.0" y1="112.0" x2="339.0" y2="115.6" stroke="#152e42" stroke-width="1.4"/>
+<line x1="345.0" y1="112.0" x2="339.0" y2="108.4" stroke="#152e42" stroke-width="1.4"/>
+<line x1="595.0" y1="112.0" x2="650.0" y2="112.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="650.0" y1="112.0" x2="644.0" y2="115.6" stroke="#152e42" stroke-width="1.4"/>
+<line x1="650.0" y1="112.0" x2="644.0" y2="108.4" stroke="#152e42" stroke-width="1.4"/>
+<line x1="775.0" y1="144.0" x2="775.0" y2="190.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="775.0" y1="190.0" x2="771.4" y2="184.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="775.0" y1="190.0" x2="778.6" y2="184.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="650.0" y1="222.0" x2="595.0" y2="222.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="595.0" y1="222.0" x2="601.0" y2="218.4" stroke="#152e42" stroke-width="1.4"/>
+<line x1="595.0" y1="222.0" x2="601.0" y2="225.6" stroke="#152e42" stroke-width="1.4"/>
+<line x1="345.0" y1="222.0" x2="290.0" y2="222.0" stroke="#152e42" stroke-width="1.4"/>
+<line x1="290.0" y1="222.0" x2="296.0" y2="218.4" stroke="#152e42" stroke-width="1.4"/>
+<line x1="290.0" y1="222.0" x2="296.0" y2="225.6" stroke="#152e42" stroke-width="1.4"/>
+<line x1="40.0" y1="222.0" x2="18.0" y2="222.0" stroke="#425867" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="18.0" y1="222.0" x2="18.0" y2="112.0" stroke="#425867" stroke-width="1.2" stroke-dasharray="4 3"/>
+<line x1="18.0" y1="112.0" x2="38.0" y2="112.0" stroke="#425867" stroke-width="1.2"/>
+<line x1="38.0" y1="112.0" x2="32.0" y2="115.6" stroke="#425867" stroke-width="1.2"/>
+<line x1="38.0" y1="112.0" x2="32.0" y2="108.4" stroke="#425867" stroke-width="1.2"/>
+<text x="24.0" y="172.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">next tick</text>
+<rect x="40.0" y="320.0" width="420.0" height="56.0" fill="#e8f2ec" stroke="#00775f" stroke-width="1.2" rx="6"/>
+<text x="250.0" y="344.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#00775f" text-anchor="middle" font-weight="bold" font-style="normal">Train smooth proposals</text>
+<text x="250.0" y="362.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">cross-entropy or velocity regression, no hard state</text>
+<rect x="480.0" y="320.0" width="420.0" height="56.0" fill="#fbeee6" stroke="#b04412" stroke-width="1.2" rx="6"/>
+<text x="690.0" y="344.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#b04412" text-anchor="middle" font-weight="bold" font-style="normal">Apply hard latches at inference</text>
+<text x="690.0" y="362.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">hysteresis, interlocks, projections on frozen weights</text>
+<line x1="470.0" y1="312.0" x2="470.0" y2="384.0" stroke="#152e42" stroke-width="1.6" stroke-dasharray="5 3"/>
+<text x="470.0" y="306.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="13.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">frozen weights</text>
+<text x="40.0" y="420.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="16.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">Pairwise order tests on 30 operations</text>
+<rect x="40.0" y="440.0" width="415.2" height="36.0" fill="#b04412" stroke="none" stroke-width="1.0"/>
+<text x="247.6" y="463.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="white" text-anchor="middle" font-weight="bold" font-style="normal">210 unequal</text>
+<rect x="455.2" y="440.0" width="444.8" height="36.0" fill="#0072B2" stroke="none" stroke-width="1.0"/>
+<text x="677.6" y="463.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="white" text-anchor="middle" font-weight="bold" font-style="normal">225 finite agreements</text>
+<text x="470.0" y="507.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">435 pairs tested on up to 96 records each. Agreement on these inputs does not prove commutation.</text>
+</svg>

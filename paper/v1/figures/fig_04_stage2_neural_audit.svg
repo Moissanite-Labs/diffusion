@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="565" viewBox="0 0 940 565">
+<text x="470.0" y="26.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="21.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">Stage 2    /    6/7 PASS across five seeds</text>
+<text x="470.0" y="51.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">N1 passed 3/4 gates. N2 passed 3/3. The first Stage 2 run took 12.13 s including training and evaluation.</text>
+<line x1="15.0" y1="69.0" x2="925.0" y2="69.0" stroke="#152e42" stroke-width="2.0"/>
+<line x1="470.0" y1="84.0" x2="470.0" y2="548.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="15.0" y1="320.0" x2="925.0" y2="320.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<text x="20.0" y="104.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">A   N1 failed rows (scale 0 to 100%)</text>
+<text x="20.0" y="136.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Irreversible</text>
+<rect x="155.0" y="122.0" width="210.0" height="17.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<rect x="155.0" y="122.0" width="98.7" height="17.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="440.0" y="136.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="bold" font-style="normal">47.00%</text>
+<text x="20.0" y="164.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Unhysteretic</text>
+<rect x="155.0" y="150.0" width="210.0" height="17.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<rect x="155.0" y="150.0" width="97.1" height="17.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="440.0" y="164.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="bold" font-style="normal">46.25%</text>
+<text x="20.0" y="192.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Shared head</text>
+<rect x="155.0" y="178.0" width="210.0" height="17.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<rect x="155.0" y="178.0" width="93.0" height="17.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="440.0" y="192.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="bold" font-style="normal">44.27%</text>
+<text x="20.0" y="220.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Full</text>
+<rect x="155.0" y="206.0" width="210.0" height="17.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<rect x="155.0" y="206.0" width="47.6" height="17.0" fill="#0072B2" stroke="none" stroke-width="1.0"/>
+<text x="440.0" y="220.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#0072B2" text-anchor="end" font-weight="bold" font-style="normal">22.66%</text>
+<text x="20.0" y="248.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Random reset</text>
+<rect x="155.0" y="234.0" width="210.0" height="17.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<rect x="155.0" y="234.0" width="130.0" height="17.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="440.0" y="248.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="bold" font-style="normal">61.88%</text>
+<text x="20.0" y="278.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Full cut failures 51.80% versus irreversible</text>
+<text x="20.0" y="300.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">and 63.39% versus random. Head skip was 40.94%.</text>
+<text x="488.0" y="104.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#b04412" text-anchor="start" font-weight="bold" font-style="normal">B   N1-2 FAIL on committed flips</text>
+<text x="488.0" y="138.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Full 15,775 vs unhysteretic 3,009</text>
+<rect x="488.0" y="156.0" width="161.3" height="34.0" fill="#00775f" stroke="none" stroke-width="1.0"/>
+<text x="568.6" y="178.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="white" text-anchor="middle" font-weight="bold" font-style="normal">5,916</text>
+<rect x="649.3" y="156.0" width="110.9" height="34.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="704.7" y="178.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="white" text-anchor="middle" font-weight="bold" font-style="normal">4,068</text>
+<rect x="760.1" y="156.0" width="157.9" height="34.0" fill="#b04412" stroke="none" stroke-width="1.0"/>
+<text x="839.1" y="178.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="white" text-anchor="middle" font-weight="bold" font-style="normal">5,791</text>
+<text x="566.0" y="213.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="middle" font-weight="normal" font-style="normal">Repair</text>
+<text x="705.0" y="213.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="middle" font-weight="normal" font-style="normal">Neutral</text>
+<text x="839.0" y="213.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="middle" font-weight="normal" font-style="normal">Regress</text>
+<text x="488.0" y="242.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">7,345 flips above endpoint Hamming distance.</text>
+<text x="488.0" y="278.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Exploratory row-only replay at 5,561 flips</text>
+<text x="488.0" y="300.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">2,560/2,560 valid, 1 hidden target recovered.</text>
+<text x="20.0" y="358.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#00775f" text-anchor="start" font-weight="bold" font-style="normal">C   N2-2 PASS on endpoints</text>
+<line x1="196.0" y1="383.0" x2="196.0" y2="507.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="316.0" y1="383.0" x2="316.0" y2="507.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<rect x="20.0" y="383.0" width="431.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="29.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">NFE 8</text>
+<text x="307.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">MSE</text>
+<text x="442.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Sliced W2</text>
+<text x="29.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Vanilla</text>
+<text x="307.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.018082</text>
+<text x="442.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.0957</text>
+<rect x="20.0" y="445.0" width="431.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="29.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Laminar</text>
+<text x="307.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.012686</text>
+<text x="442.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.0805</text>
+<text x="29.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Overdamped</text>
+<text x="307.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.162715</text>
+<text x="442.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.4694</text>
+<text x="20.0" y="539.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Mean MSE fell 29.84% with extra guard work.</text>
+<text x="488.0" y="358.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">D   N2 smoothness diagnostics</text>
+<line x1="688.0" y1="383.0" x2="688.0" y2="507.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="803.0" y1="383.0" x2="803.0" y2="507.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<rect x="488.0" y="383.0" width="430.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="497.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">NFE 8</text>
+<text x="794.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Vanilla</text>
+<text x="909.0" y="403.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Laminar</text>
+<text x="497.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Raw skew probe</text>
+<text x="794.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.5598</text>
+<text x="909.0" y="434.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.8793</text>
+<rect x="488.0" y="445.0" width="430.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="497.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Equal-arc turn</text>
+<text x="794.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.003124</text>
+<text x="909.0" y="465.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.012242</text>
+<text x="497.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Skew fraction</text>
+<text x="794.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.038047</text>
+<text x="909.0" y="496.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">0.028857</text>
+<text x="488.0" y="539.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Raw skew and turning rose. The fraction fell.</text>
+</svg>
