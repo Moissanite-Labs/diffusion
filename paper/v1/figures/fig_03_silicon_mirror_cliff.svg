@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="526" viewBox="0 0 940 526">
+<text x="470.0" y="26.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="21.0" fill="#152e42" text-anchor="middle" font-weight="bold" font-style="normal">Memory costs and CPU speedups</text>
+<text x="470.0" y="51.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="middle" font-weight="normal" font-style="normal">The upper panels use assumed costs. The lower panel reports timings on one shared CPU.</text>
+<line x1="15.0" y1="69.0" x2="925.0" y2="69.0" stroke="#152e42" stroke-width="2.0"/>
+<text x="20.0" y="103.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">A   Cost per transfer</text>
+<line x1="140.0" y1="120.0" x2="140.0" y2="182.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="225.0" y1="120.0" x2="225.0" y2="182.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="310.0" y1="120.0" x2="310.0" y2="182.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<rect x="20.0" y="120.0" width="420.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="29.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">Register</text>
+<text x="216.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">L1</text>
+<text x="301.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">L2</text>
+<text x="431.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">HBM</text>
+<text x="29.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">1</text>
+<text x="216.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">5</text>
+<text x="301.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">20</text>
+<text x="431.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">640</text>
+<text x="20.0" y="214.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Direct L1 to HBM spill costs 640/5 = 128x</text>
+<text x="20.0" y="236.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">per extra element in this model.</text>
+<text x="488.0" y="103.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">B   Codec costs cross at K* = 3/2</text>
+<line x1="648.0" y1="120.0" x2="648.0" y2="213.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="728.0" y1="120.0" x2="728.0" y2="213.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="823.0" y1="120.0" x2="823.0" y2="213.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<rect x="488.0" y="120.0" width="425.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="497.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">Cost</text>
+<text x="719.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">K = 1</text>
+<text x="814.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">K = 1.5</text>
+<text x="904.0" y="140.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">K = 2</text>
+<text x="497.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">Internal</text>
+<text x="719.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">500</text>
+<text x="814.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">750</text>
+<text x="904.0" y="171.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">1,000</text>
+<rect x="488.0" y="182.0" width="425.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="497.0" y="202.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">External</text>
+<text x="719.0" y="202.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">700</text>
+<text x="814.0" y="202.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">750</text>
+<text x="904.0" y="202.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="normal" font-style="normal">800</text>
+<text x="488.0" y="236.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Internal 500K, external 600 + 100K.</text>
+<line x1="470.0" y1="87.0" x2="470.0" y2="247.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="15.0" y1="267.0" x2="925.0" y2="267.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<text x="20.0" y="304.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="17.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">C   Stage 1 measured speedup over scalar Python</text>
+<line x1="155.0" y1="325.0" x2="155.0" y2="449.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="395.0" y1="325.0" x2="395.0" y2="449.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<line x1="649.0" y1="325.0" x2="649.0" y2="449.0" stroke="#d9d9d9" stroke-width="1.0"/>
+<rect x="20.0" y="325.0" width="895.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="29.0" y="345.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="bold" font-style="normal">Suite</text>
+<text x="386.0" y="345.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Original, 1 thread</text>
+<text x="640.0" y="345.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Original, 8 threads</text>
+<text x="906.0" y="345.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="end" font-weight="bold" font-style="normal">Repository, 8 threads</text>
+<text x="29.0" y="376.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">A</text>
+<rect x="166.0" y="366.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="166.0" y="366.0" width="30.3" height="9.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="386.0" y="376.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="normal" font-style="normal">180.77x</text>
+<rect x="406.0" y="366.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="406.0" y="366.0" width="113.3" height="9.0" fill="#0072B2" stroke="none" stroke-width="1.0"/>
+<text x="640.0" y="376.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#0072B2" text-anchor="end" font-weight="normal" font-style="normal">676.12x</text>
+<rect x="660.0" y="366.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="660.0" y="366.0" width="118.8" height="9.0" fill="#00775f" stroke="none" stroke-width="1.0"/>
+<text x="906.0" y="376.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#00775f" text-anchor="end" font-weight="normal" font-style="normal">709.35x</text>
+<rect x="20.0" y="387.0" width="895.0" height="31.0" fill="#edf3f6" stroke="none" stroke-width="1.0"/>
+<text x="29.0" y="407.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">B1</text>
+<rect x="166.0" y="397.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="166.0" y="397.0" width="19.9" height="9.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="386.0" y="407.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="normal" font-style="normal">118.64x</text>
+<rect x="406.0" y="397.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="406.0" y="397.0" width="126.8" height="9.0" fill="#0072B2" stroke="none" stroke-width="1.0"/>
+<text x="640.0" y="407.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#0072B2" text-anchor="end" font-weight="normal" font-style="normal">757.31x</text>
+<rect x="660.0" y="397.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="660.0" y="397.0" width="130.6" height="9.0" fill="#00775f" stroke="none" stroke-width="1.0"/>
+<text x="906.0" y="407.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#00775f" text-anchor="end" font-weight="normal" font-style="normal">779.61x</text>
+<text x="29.0" y="438.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#152e42" text-anchor="start" font-weight="normal" font-style="normal">B2</text>
+<rect x="166.0" y="428.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="166.0" y="428.0" width="15.8" height="9.0" fill="#546977" stroke="none" stroke-width="1.0"/>
+<text x="386.0" y="438.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#546977" text-anchor="end" font-weight="normal" font-style="normal">94.22x</text>
+<rect x="406.0" y="428.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="406.0" y="428.0" width="74.9" height="9.0" fill="#0072B2" stroke="none" stroke-width="1.0"/>
+<text x="640.0" y="438.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#0072B2" text-anchor="end" font-weight="normal" font-style="normal">447.45x</text>
+<rect x="660.0" y="428.0" width="134.0" height="9.0" fill="#dde6eb" stroke="none" stroke-width="1.0"/>
+<rect x="660.0" y="428.0" width="80.6" height="9.0" fill="#00775f" stroke="none" stroke-width="1.0"/>
+<text x="906.0" y="438.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#00775f" text-anchor="end" font-weight="normal" font-style="normal">481.24x</text>
+<text x="20.0" y="479.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Bars run from 0 to 800x. Suite A skipped 89.58% of proposals with identical decisions.</text>
+<text x="20.0" y="504.0" font-family="'Liberation Sans',Arial,'DejaVu Sans',sans-serif" font-size="15.0" fill="#425867" text-anchor="start" font-weight="normal" font-style="normal">Hot arrays total 13,960 B, 32 B and 22,104 B per case respectively. Cache residency was unmeasured.</text>
+</svg>
