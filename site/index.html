@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion scan cycle</title>
+<meta name="claude:search" content="A scrolling research site for Diffusion, a library that runs diffusion models as synchronous scan cycles with fluid relaminarisation operators and native C++20 engines. Each section's figure diffuses into being as you scroll, computed live in the browser from the paper's own equations: a Gaussian denoising path, hysteresis latches, hyperviscosity, Reynolds-Orr damping, Helmholtz-Hodge projection, honeycomb damping, Jacobi scans and flow-matching paths. Steel and black bands with red accents, like a control-room panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--steel:light-dark(#d5dbe0,#1e2327);--ink:light-dark(#0b0d0f,#e8ebee);--mute:light-dark(#47515a,#9ba5ae);--line:light-dark(#a9b3bb,#38414a);--acc:light-dark(#d41f13,#ff5546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px;text-decoration-thickness:2px}
+a:hover{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section,header,footer{background:var(--bg)}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.steel{background:var(--steel)}
+.night{color-scheme:dark;background:#0b0d0f;color:var(--ink)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(36px,5.2vw,52px);max-width:14ch}
+h2{font-size:clamp(30px,3.8vw,44px);max-width:20ch}
+h3{font-size:19px;line-height:1.25;margin-bottom:.3em}
+p{margin:0 0 1em;max-width:68ch}
+.lead{font-size:18px}
+.mute{color:var(--mute)}
+.grid{display:grid;gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:980px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pair{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+figure{margin:0}
+canvas{display:block;width:100%;background:transparent}
+figcaption,.how{font-size:14px;line-height:1.5;color:var(--mute);margin-top:12px;max-width:72ch}
+.how b{color:var(--ink);font-weight:600}
+.tag{font-size:14px;font-weight:600;margin:0 0 6px}
+.read{font:14px/1.45 "IBM Plex Mono",ui-monospace,monospace;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:10px}
+.read b{color:var(--ink);font-weight:500}
+.read .a{color:var(--acc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px}
+code{font:.92em "IBM Plex Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0;padding:18px;background:#0b0d0f;color:#e8ebee;font:14px/1.6 "IBM Plex Mono",ui-monospace,monospace;border-radius:6px}
+.scroll{overflow-x:auto}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);max-width:none}
+nav .brand{font:600 17px "Inter Tight",Inter,sans-serif;text-decoration:none;flex:none;padding:14px 0}
+nav .scroll{display:flex;gap:4px;white-space:nowrap;scrollbar-width:none}
+nav .scroll a{flex:none;font-size:14px;text-decoration:none;color:var(--mute);padding:14px 8px}
+nav .scroll a:hover{color:var(--ink)}
+
+/* hero */
+.hero-top{display:grid;gap:12px 48px;grid-template-columns:minmax(0,1fr);align-items:end}
+@media(min-width:980px){.hero-top{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}}
+.by{font-size:14px;color:var(--mute);margin:0 0 14px}
+#hcv{height:clamp(200px,34vw,430px);margin-top:clamp(16px,3vw,32px)}
+.figs{display:grid;gap:20px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:clamp(20px,3vw,36px);border-top:1px solid var(--line);padding-top:20px}
+.figs div{font-size:14px;color:var(--mute);line-height:1.4}
+.figs b{display:block;font:600 clamp(28px,3vw,38px)/1.05 "Inter Tight",Inter,sans-serif;color:var(--ink);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.figs b .a{color:var(--acc)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:15px;cursor:pointer;font-family:inherit}
+.btn.fill{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{color:inherit;filter:brightness(1.08)}
+.btn.fill:hover{color:#fff}
+
+/* toggles */
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.seg button{min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+
+/* scan cycle */
+.stages{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:0;padding:0;list-style:none;counter-reset:st}
+.stages li{background:var(--bg);border-radius:6px;padding:16px 16px 18px;counter-increment:st}
+.stages li::before{content:counter(st);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 13px Inter,sans-serif;margin-bottom:10px}
+.lt{font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;margin:0}
+.stages .lt.n{font-weight:500;font-size:16px;margin-bottom:4px}
+.lt .m{color:var(--line)}
+.lt .p{color:var(--acc)}
+.ring{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:12px}
+@media(min-width:700px){.ring{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ring .row{display:grid;grid-template-columns:22px repeat(12,minmax(0,1fr));gap:3px;align-items:center;margin-bottom:3px}
+.ring .row span{height:20px;border-radius:2px;background:var(--steel)}
+.ring .row span.on{background:var(--ink)}
+.ring .row span.fut{opacity:.25}
+.ring .row i{font:500 13px "IBM Plex Mono",monospace;font-style:normal}
+.thm{background:var(--bg);border-radius:6px;padding:18px}
+.thm p:last-child{margin-bottom:0}
+
+/* bars */
+.bars{display:grid;gap:10px;margin:8px 0 0}
+.br{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:14px}
+.br .t{height:14px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:2px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--ink);width:0}
+.br .t i.a{background:var(--acc)}
+.br .v{font:500 14px "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;text-align:right;min-width:5.5em}
+@media(max-width:520px){.br{grid-template-columns:minmax(0,1fr) auto}.br .t{grid-column:1/-1;grid-row:2}}
+.split{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:10px 0 8px}
+.split i{display:grid;place-items:center;color:#fff;font:600 14px Inter,sans-serif;font-style:normal;transition:none;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n{font-variant-numeric:tabular-nums;font-family:"IBM Plex Mono",monospace;font-size:14px;white-space:nowrap}
+.pass{color:var(--ink);font-weight:600}.fail{color:var(--acc);font-weight:600}
+
+/* misc figs */
+.kkt{width:100%;max-width:420px;height:auto;display:block;margin-inline:auto}
+.vec{width:100%;height:auto;display:block;max-width:560px}
+.stack-sm{display:grid;gap:22px}
+.gates{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.gates li{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.5em;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+.gates li b{font:500 14px "IBM Plex Mono",monospace}
+.gates .lt{font-weight:600;text-align:right}
+.gates li.f .lt{color:var(--acc)}
+footer .cols{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.copy{position:relative}
+.copy .btn{position:absolute;top:8px;right:8px;min-height:36px;border-color:#5b646c;color:#e8ebee;font-size:13px;padding:0 12px;background:#0b0d0f}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Diffusion</a>
+    <div class="scroll">
+      <a href="#scan">Scan cycle</a>
+      <a href="#hyper">Hyperviscosity</a>
+      <a href="#orr">Reynolds–Orr</a>
+      <a href="#hodge">Helmholtz–Hodge</a>
+      <a href="#honey">Honeycomb</a>
+      <a href="#order">Ordering</a>
+      <a href="#mirror">Silicon Mirror</a>
+      <a href="#stage1">Stage 1</a>
+      <a href="#stage2">Stage 2</a>
+      <a href="#scope">Scope</a>
+      <a href="#run">Run it</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top" class="band night">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <p class="by">Moissanite Labs · research library and paper, version 1 · December 2026</p>
+        <h1>Every denoiser is a scan cycle</h1>
+      </div>
+      <div>
+        <p class="lead">Diffusion runs diffusion models as synchronous global scan cycles: the read-all, compute, commit-all loop of a programmable logic controller. Control theory, fluid dynamics and hardware execution share one update rule, checked by exact-rational verifiers and native C++20 engines.</p>
+        <p class="mute">Each section of this page diffuses into being as you scroll, through one of the processes the research studies, computed live in your browser from the same equations.</p>
+      </div>
+    </div>
+    <figure id="hero-fig">
+      <canvas id="hcv" aria-label="A dot-matrix field of Gaussian noise that resolves into the word diffusion as the page is scrolled"></canvas>
+      <div class="read" id="hread" aria-hidden="true"></div>
+      <figcaption><b style="color:var(--ink)">Diffusing by the Gaussian forward process, run backwards.</b> Each dot shows \(x_t=\alpha_t x_0+\sigma_t\varepsilon\) with \(\alpha_t=\cos(\pi t/2)\) and \(\sigma_t=\sin(\pi t/2)\). With a fixed noise draw this is the deterministic DDIM path a perfect denoiser would follow. Red dots lie outside the data range.</figcaption>
+    </figure>
+    <div class="figs">
+      <div><b>420<span class="a">/</span>420</b>exact-rational checks across six standalone suites</div>
+      <div><b>210<span class="a">/</span>435</b>operator pairs change the output when swapped</div>
+      <div><b>447–757×</b>native C++20 speedup over scalar Python, equal-work batches</div>
+      <div><b>6<span class="a">/</span>7</b>preregistered neural gates passed; churn gate failed</div>
+    </div>
+    <div class="cta">
+      <a class="btn fill" href="https://github.com/Moissanite-Labs/diffusion/blob/main/paper/v1/paper.pdf">Read the paper (PDF)</a>
+      <a class="btn" href="https://github.com/Moissanite-Labs/diffusion">Source on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<section id="scan" class="band steel">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>A scan reads everything, then commits everything</h2>
+        <p>Each scan freezes one snapshot of values, masks, latches, dwell timers and priority ranks. Every proposal sees the same old state. A verifier checks constraints independently of the proposal's own scores, and only verified results are released; a timeout returns an unresolved result.</p>
+        <p>A latch records a decision to hold a value across scans. A value can sit in the committed buffer while its latch is still open, which is how a neural decoder can change thousands of tokens without revoking a single latch.</p>
+        <p class="how"><b>Diffusing by masked decoding through hysteresis latches.</b> Every character in the six stages is a site whose confidence rises as it scrolls into view, with noise of radius \(\delta=1/4\). Masked sites show a dot; proposals show in red; a site latches after two successive hits at or above \(\theta+\Delta/2\) and resets at or below \(\theta-\Delta/2\). With \(\Delta=3/4>2\delta\) no latch chatters. Remove the gap to watch it flicker.</p>
+        <div class="seg" role="group" aria-label="Latch deadband">
+          <button type="button" id="hy-on" aria-pressed="true">Deadband Δ = 3/4</button>
+          <button type="button" id="hy-off" aria-pressed="false">No deadband, Δ = 0</button>
+        </div>
+        <div class="read" id="lread" aria-live="off"></div>
+      </div>
+      <div class="stack-sm">
+        <ol class="stages" id="stages">
+          <li><p class="lt n">Read all</p><p class="lt">Freeze one snapshot and reject stale entries.</p></li>
+          <li><p class="lt n">Compute</p><p class="lt">Produce scores, a target or a velocity.</p></li>
+          <li><p class="lt n">Relaminarise</p><p class="lt">Valve, stream mixing, transverse damping, spatial projection, modal gain.</p></li>
+          <li><p class="lt n">Project</p><p class="lt">Enforce joint constraints in one simultaneous KKT solve.</p></li>
+          <li><p class="lt n">Latch or reset</p><p class="lt">Apply deadband hysteresis, dwell timers and priority rules.</p></li>
+          <li><p class="lt n">Commit all</p><p class="lt">Verify the candidate, then swap every buffer together.</p></li>
+        </ol>
+        <div class="thm">
+          <h3>Theorem 1, local deadband</h3>
+          <p>For a binary latch with set and reset thresholds \(\theta\pm\Delta/2\), if \(|s_k-\theta|\le\delta\) at every tick and \(\Delta>2\delta\), it never switches. At equality a switch is possible on every tick. The verifier enumerates all \(3^8\) traces over \(\{-1/4,0,1/4\}\): maximum switch counts are 8, 8 and 0 for gaps 0, 1/2 and 3/4.</p>
+        </div>
+        <div class="thm" id="ringfig">
+          <h3>Theorem 2, three coupled latches</h3>
+          <p>Latches in a ring \(A\to B\to C\to A\) each see \(1-2L_{\text{pred}}\). Without priority the ring livelocks with period three. If only a higher-ranked predecessor may reset a latch (\(A&gt;B&gt;C\)), it settles at \((1,0,1)\).</p>
+          <div class="ring">
+            <div><p class="tag">No priority · <span id="r0n">0</span> switches</p><div id="r0"></div></div>
+            <div><p class="tag">Priority A &gt; B &gt; C · <span id="r1n">0</span> switches</p><div id="r1"></div></div>
+          </div>
+          <p class="how">Twelve ticks, simulated tick by tick as you scroll. Filled cells are set latches.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hyper" class="band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Hyperviscosity keeps the coarse modes and drops the fine ones</h2>
+        <p>Observe a centred Gaussian \(x_0\) with covariance \(\Sigma\) as \(x_t=\alpha_t x_0+\sigma_t\varepsilon\). The conditional mean is the Tikhonov resolvent \(R_\lambda=(\Sigma+\lambda I)^{-1}\Sigma\) applied to \(x_t/\alpha_t\), with \(\lambda=\sigma_t^2/\alpha_t^2\): the same regularised filter as the group's earlier consolidation study.</p>
+        <p>Assume mode variances \(k^{-2p}\) and write \(\nu=\lambda\). The gain becomes \(g_p(k)=1/(1+\nu k^{2p})\), an implicit diffusion step for \(p=1\) and hyperviscosity for \(p=2\).</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>\(\nu=1/2\)</th><th>k = 1</th><th>k = 2</th><th>k = 3</th><th>k = 4</th><th>\(g(1)/g(4)\)</th></tr></thead>
+            <tbody>
+              <tr><td>p = 1</td><td class="n">2/3</td><td class="n">1/3</td><td class="n">2/11</td><td class="n">1/9</td><td class="n">6</td></tr>
+              <tr><td>p = 2</td><td class="n">2/3</td><td class="n">1/9</td><td class="n">2/83</td><td class="n">1/129</td><td class="n">86</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:16px">The strict retention test \(g_p(1)&gt;1/2\) fails at \(\nu=1\). The conditional mean alone does not sample the reverse distribution.</p>
+      </div>
+      <figure id="hyfig">
+        <div class="pair">
+          <div><p class="tag">p = 1, implicit diffusion</p><canvas id="hy1" style="aspect-ratio:2/1" aria-label="Filtered field with p equal to one"></canvas></div>
+          <div><p class="tag">p = 2, hyperviscosity</p><canvas id="hy2" style="aspect-ratio:2/1" aria-label="Filtered field with p equal to two"></canvas></div>
+        </div>
+        <canvas id="hyg" style="aspect-ratio:4/1;margin-top:14px" aria-label="Gain curves for p equal to one and two at the current noise level"></canvas>
+        <div class="read" id="hyread"></div>
+        <figcaption><b style="color:var(--ink)">Diffusing by the Gaussian posterior mean.</b> Both panels filter the same observation \(y=x_0+\sqrt{\nu}\,\varepsilon\) of a field drawn with a power-law spectrum, as \(\nu\) falls from 32 to \(10^{-4}\). Coarse structure arrives first; \(p=2\) holds back fine detail far longer. Wavenumber \(k\) counts in units of the panel's fourth harmonic, and the mean mode is handled separately.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="orr" class="band steel">
+  <div class="wrap">
+    <h2>Stable eigenvalues can still amplify</h2>
+    <div class="grid even">
+      <div>
+        <p>For \(\dot e=Je\) the squared norm changes at rate \(2e^\top Se\), with \(S=(J+J^\top)/2\). Take \(J=\begin{pmatrix}-1&amp;5\\0&amp;-1\end{pmatrix}\): both eigenvalues are \(-1\), yet \(\lambda_{\max}(S)=3/2\), so energy grows before it decays. This is the non-normal transient growth behind bypass transition in shear flows.</p>
+        <p>Reynolds–Orr bypass damping replaces the generator with \(J_r=S-(\lambda_{\max}(S)+\gamma)I\). It is symmetric, so Euler steps contract monotonically for \(0&lt;h&lt;2/(\lambda_{\max}-\lambda_{\min}+\gamma)\). At \(\gamma=1/2\) and \(h=1/4\) the step eigenvalues are \(7/8\) and \(-3/8\).</p>
+      </div>
+      <div>
+        <p class="how" style="margin-top:0"><b>Diffusing by Euler steps of two generators.</b> Each dot starts displaced from its place in the word by a random error \(e_0\) and follows \(e_n=(I+hJ)^n e_0\) with \(h=1/4\). Scrolling advances \(n\) from 0 to 24. The raw generator shears the cloud sideways before it settles; the shifted one never raises the energy.</p>
+        <p class="note">The shift changes the dynamics, so transport error needs a separate metric. Symmetrising alone is not enough: replacing \(J\) by \(S\) at a half-step leaves an expanding eigenvalue \(7/4\).</p>
+      </div>
+    </div>
+    <figure id="orfig" style="margin-top:24px">
+      <div class="pair">
+        <div><p class="tag">Raw generator \(J\)</p><canvas id="or1" style="aspect-ratio:16/11;background:var(--bg);border-radius:6px" aria-label="Dots under the raw generator, sheared by transient growth"></canvas><div class="read" id="or1r"></div></div>
+        <div><p class="tag">Shifted generator \(J_r\), \(\gamma=1/2\)</p><canvas id="or2" style="aspect-ratio:16/11;background:var(--bg);border-radius:6px" aria-label="Dots under the shifted generator, contracting monotonically"></canvas><div class="read" id="or2r"></div></div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section id="hodge" class="band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Remove the curl, keep the divergence</h2>
+        <p>Any flow splits into a gradient part \(g\) and a divergence-free part \(c\) that are orthogonal, so \(\lVert v\rVert^2=\lVert g\rVert^2+\lVert c\rVert^2\). On a graph with incidence \(A\), \(G=A^\top(AA^\top)^+A\) projects onto gradients. Removing the cycle keeps every node divergence and lowers the action by exactly \(\lVert c\rVert^2\): on the paper's 3 × 3 grid with 12 oriented edges, from 126 to 122.</p>
+        <p>Potential transport keeps \(g\). Vortical tasks may need the complement. With varying density, conservation applies to the flux, and spatial curl is a different object from the skew part of a network's state Jacobian.</p>
+        <p class="how"><b>Diffusing by Helmholtz–Hodge projection.</b> Particles ride \(v=g+(1-s)\,c\): \(g\) descends a potential whose wells spell the word, \(c\) is the rotation of a random stream function, and the split is done with the FFT. As you scroll, \(s\to1\) projects the curl away and the particles stop orbiting and land. The vortical task keeps \(c\) and removes \(g\) instead.</p>
+        <div class="seg" role="group" aria-label="Task">
+          <button type="button" id="hd-pot" aria-pressed="true">Potential task: keep g</button>
+          <button type="button" id="hd-vor" aria-pressed="false">Vortical task: keep c</button>
+        </div>
+      </div>
+      <figure id="hdfig">
+        <canvas id="hdc" style="aspect-ratio:2/1" aria-label="Particles flowing in a field whose rotational part is projected away, landing on the word potential"></canvas>
+        <div class="bars" id="hdbars" style="margin-top:14px">
+          <div class="br"><span>Gradient \(\lVert g\rVert^2\)</span><span class="t"><i id="hdg"></i></span><span class="v" id="hdgv"></span></div>
+          <div class="br"><span>Curl \(\lVert c\rVert^2\)</span><span class="t"><i class="a" id="hdcb"></i></span><span class="v" id="hdcv"></span></div>
+        </div>
+        <div class="read" id="hdread"></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="honey" class="band steel">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Damp the sideways motion, keep the axis</h2>
+        <p>Freeze a nonzero reference velocity \(v\) for one proposal. The honeycomb damper \(D=I-\beta(I-\hat v\hat v^\top)\) keeps the axial component and scales transverse amplitude by \(1-\beta\). At \(\beta=3/4\) transverse energy keeps \(1/16\); isotropic damping by \(1/4\) would cut the axial energy to \(1/16\) as well.</p>
+        <p>Ideal RMSNorm uses the same projector the other way round. Its scaled Jacobian is \(P_x=I-\hat x\hat x^\top\), which deletes the radial direction and keeps the tangent ones; with \(\epsilon&gt;0\) a radial leak of \(d\epsilon/(d\epsilon+\lVert x\rVert^2)\) remains. The two projectors are orthogonally conjugate (Theorem 4): honeycomb keeps the axis, RMSNorm removes it.</p>
+        <svg class="vec" id="hcvec" viewBox="0 0 560 190" role="img" aria-label="Vector diagram: honeycomb keeps the axial component and shrinks the transverse one; RMSNorm removes the radial component and keeps the tangent one">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+          </defs>
+          <g font-family="Inter, sans-serif" font-size="14">
+            <text x="20" y="22" fill="var(--ink)" font-weight="600">Honeycomb D</text>
+            <line x1="40" y1="150" x2="230" y2="150" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/>
+            <text x="150" y="174" fill="var(--mute)">axial, kept</text>
+            <line id="hct" x1="40" y1="150" x2="40" y2="50" stroke="var(--acc)" stroke-width="3" marker-end="url(#ah)"/>
+            <text id="hctl" x="50" y="60" fill="var(--acc)">transverse × (1 − β)</text>
+            <text x="300" y="22" fill="var(--ink)" font-weight="600">RMSNorm Pₓ</text>
+            <line x1="330" y1="150" x2="520" y2="150" stroke="var(--line)" stroke-width="3" stroke-dasharray="6 6"/>
+            <text x="400" y="174" fill="var(--mute)">radial, removed</text>
+            <line x1="330" y1="150" x2="330" y2="50" stroke="var(--ink)" stroke-width="3" marker-end="url(#ah)"/>
+            <text x="340" y="60" fill="var(--ink)">tangent, kept</text>
+          </g>
+        </svg>
+      </div>
+      <figure id="hcfig">
+        <canvas id="hcc" style="aspect-ratio:16/9;background:var(--bg);border-radius:6px" aria-label="Wind-tunnel streaklines carrying the word laminar, straightening as damping increases"></canvas>
+        <div class="read" id="hcread"></div>
+        <figcaption><b style="color:var(--ink)">Diffusing by honeycomb damping of streaklines</b>, the flow straightener of a wind tunnel. Each streak travels along the axis with transverse wander, and the word is printed on the streaks. As you scroll, \(\beta\) rises from 0 to 1 and only the transverse amplitude shrinks.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="order" class="band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Order is part of the operator</h2>
+        <p><b>Theorem 3.</b> For \(C_1=\{x\ge0\}\) and \(C_2=\{-x+y\ge1\}\), projecting \(p=(1/2,0)\) onto \(C_1\) and then \(C_2\) gives \((-1/4,3/4)\), which violates \(C_1\). The joint Euclidean projection is \((0,1)\), with KKT multipliers \((1/2,1)\) and squared distance \(5/4\). One sequential sweep can fail, so the scan projects simultaneously.</p>
+        <p>When the set is empty the controller withholds release: for \(x\ge0\) and \(-x\ge1\), adding the rows gives \(0\ge1\), a Farkas certificate with weights \((1,1)\).</p>
+        <h3 style="margin-top:28px">The 435-pair audit</h3>
+        <p>Thirty operations on a common record, every unordered pair tried in both orders on up to 96 rational records. An unequal result disproves interchangeability; agreement holds only on the tested records.</p>
+        <div class="split" id="audit" aria-label="210 of 435 pairs changed the output; 225 agreed on every tested record">
+          <i id="au1" style="background:var(--acc);width:0">210</i><i id="au2" style="background:var(--mute);width:0">225</i>
+        </div>
+        <div class="legend"><span><b style="color:var(--acc)">210</b> order-sensitive witnesses</span><span><b>225</b> finite agreements</span></div>
+        <p style="margin-top:16px">For the valve \(D=\mathrm{diag}(1,1/2)\) and a projector \(G\) onto \((1,1)\), \(GDe_1=(1/2,1/2)\) but \(DGe_1=(1/2,1/4)\). Applying the valve first keeps the output in the target subspace.</p>
+      </div>
+      <figure id="kkfig">
+        <svg class="kkt" viewBox="0 0 300 280" role="img" aria-label="Two half-planes. The sequential projection of p lands at minus a quarter, three quarters, outside the first half-plane; the joint projection lands at zero, one.">
+          <g id="kk"></g>
+        </svg>
+        <div class="read" id="kkread"></div>
+        <figcaption><b style="color:var(--ink)">Diffusing by projection.</b> Both answers travel from \(p\) to where each method puts them as you scroll. The shaded wedge is the feasible set.</figcaption>
+        <h3 style="margin-top:28px">Loop obstructions that single steps hide</h3>
+        <div class="scroll">
+          <table class="stack">
+            <thead><tr><th>Obstruction</th><th>Exact witness</th><th>Check</th></tr></thead>
+            <tbody>
+              <tr><td>Metric-dependent contraction</td><td>\(B=[[3/4,1/8],[0,3/4]]\) has radius 3/4, yet Euclidean \(L=4/5\) fails; \(L=9/10\) certifies</td><td>Certify in the metric used for halting</td></tr>
+              <tr><td>Products of stable factors</td><td>\(A=[[1/2,2],[0,1/2]]\), \(B=A^\top\), each radius 1/2; \(AB(1,1)=(21/4,5/4)\) so \(\rho(AB)&gt;1\)</td><td>Certify the product, never factors alone</td></tr>
+              <tr><td>Cache slot aliasing</td><td>A stale read adds \(I\) to a two-lane mixer, moving an eigenvalue from 1/2 to 3/2</td><td>Validate slot tags; stale epochs abort the tick</td></tr>
+              <tr><td>Floor-rounding cycles</td><td>\(\lfloor 1-x/2\rfloor\) cycles \(0\leftrightarrow1\) around fixed point 2/3</td><td>Verify the unrounded residual</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="mirror" class="band steel">
+  <div class="wrap">
+    <h2>The Silicon Mirror</h2>
+    <div class="grid even">
+      <div>
+        <p>Thomson's principle for electrical currents, graph Dirichlet energy and Benamou–Brenier transport share one constrained quadratic problem. <b>Theorem 5:</b> if \(v^\ast\) minimises \(v^\top Wv\) subject to \(Av=b\), every circulation \(c\) with \(Ac=0\) costs exactly \(E(v^\ast+c)=E(v^\ast)+c^\top Wc\).</p>
+        <p>Memory costs are linear in traffic instead. With normalised weights 1, 5, 20 and 640 for registers, L1, L2 and HBM, a direct spill to HBM costs 128 times an L1 read. Loading \(W\) elements once and then reading L1 for \(K\) scans costs \(640W+5KW\) against \(640KW\) streamed, a ratio of \(1/K+1/128\).</p>
+        <p>An external codec with \(C_{\text{core}}=100\), \(C_{\text{vocab}}=400\) and \(C_{\text{enc}}=C_{\text{dec}}=300\) breaks even at \(K^\ast=3/2\) scans.</p>
+        <p class="note">These are modelled costs under stated weights. No energy counters enter them.</p>
+      </div>
+      <div>
+        <p class="how" style="margin-top:0"><b>Diffusing by synchronous Jacobi scans.</b> The picture is rebuilt from its Laplacian alone by solving \(\Delta u=\Delta u^\ast\). Each scan reads a frozen buffer and commits every cell at once, exactly the read-all, commit-all rule. With damping \(\omega=2/3\) each Fourier mode's error shrinks by \(\mu=1-\omega(1-c)\) per scan, so edges arrive within a few scans and broad fills need thousands. The state after any \(K\) is computed exactly with one FFT.</p>
+      </div>
+    </div>
+    <figure id="smfig" style="margin-top:24px">
+      <canvas id="smc" style="aspect-ratio:2/1;background:var(--bg);border-radius:6px" aria-label="A picture of the memory hierarchy, registers, L1, L2 and HBM, reconstructed by Jacobi scans"></canvas>
+      <div class="read" id="smread"></div>
+      <div class="grid even" style="margin-top:16px;gap:24px">
+        <div>
+          <p class="tag">Memory traffic after <span id="smk1">K</span> scans</p>
+          <div class="bars">
+            <div class="br"><span>Stream from HBM</span><span class="t"><i class="a" id="sms"></i></span><span class="v" id="smsv"></span></div>
+            <div class="br"><span>Load once, read L1</span><span class="t"><i id="smo"></i></span><span class="v" id="smov"></span></div>
+          </div>
+        </div>
+        <div>
+          <p class="tag">Codec model after <span id="smk2">K</span> scans</p>
+          <div class="bars">
+            <div class="br"><span>Internal, 500K</span><span class="t"><i class="a" id="smi"></i></span><span class="v" id="smiv"></span></div>
+            <div class="br"><span>External, 600 + 100K</span><span class="t"><i id="sme"></i></span><span class="v" id="smev"></span></div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section id="stage1" class="band night">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Stage 1: the same scan in bare-metal C++20</h2>
+        <p>GCC 16.2.1 with <code>-O3 -march=native -fopenmp</code> and <code>-ffp-contract=off</code>, on an eight-core Intel Core i9-11900H, against eager scalar CPython 3.14.8. Neither engine uses external numerical libraries.</p>
+        <div class="figs" style="border-color:var(--line)">
+          <div><b>100<span class="a">/</span>100</b>audited gate checks</div>
+          <div><b>66<span class="a">/</span>66</b>mutant detections across both engines</div>
+          <div><b>0</b>parity difference over 111 million scalars</div>
+          <div><b>89.58%</b>proposal calls saved by skipping held sites</div>
+        </div>
+        <p class="how" style="margin-top:24px"><b>Diffusing by successive approximation, most significant bit first</b>, the way a SAR converter digitises a voltage. Every number and bar resolves one bit per step until all 16 bits are in.</p>
+        <p class="note">Speedups combine native arithmetic, fixed arrays, AVX-512 vectorisation and core parallelism on equal-work fixture batches. The serial column isolates the single-thread comparison.</p>
+      </div>
+      <div id="s1fig">
+        <h3>Speedup over scalar Python</h3>
+        <div class="bars" style="margin-bottom:28px">
+          <div class="br"><span>A, 96 skip runs · 8 threads</span><span class="t"><i class="a" data-sar="676.12" data-max="800"></i></span><span class="v" data-sar="676.12" data-d="2" data-u="×"></span></div>
+          <div class="br"><span>A · 1 thread</span><span class="t"><i data-sar="180.77" data-max="800"></i></span><span class="v" data-sar="180.77" data-d="2" data-u="×"></span></div>
+          <div class="br"><span>B1, 4,096 paths · 8 threads</span><span class="t"><i class="a" data-sar="757.31" data-max="800"></i></span><span class="v" data-sar="757.31" data-d="2" data-u="×"></span></div>
+          <div class="br"><span>B1 · 1 thread</span><span class="t"><i data-sar="118.64" data-max="800"></i></span><span class="v" data-sar="118.64" data-d="2" data-u="×"></span></div>
+          <div class="br"><span>B2, 64 fields · 8 threads</span><span class="t"><i class="a" data-sar="447.45" data-max="800"></i></span><span class="v" data-sar="447.45" data-d="2" data-u="×"></span></div>
+          <div class="br"><span>B2 · 1 thread</span><span class="t"><i data-sar="94.22" data-max="800"></i></span><span class="v" data-sar="94.22" data-d="2" data-u="×"></span></div>
+        </div>
+        <p class="mute" style="font-size:14px">A separate repository reproduction measured 709.35×, 779.61× and 481.24× on eight threads.</p>
+        <h3>Suite A at N = 256: transitions per arm</h3>
+        <div class="bars">
+          <div class="br"><span>Unhysteretic remask</span><span class="t"><i data-sar="6144" data-max="6144" data-log="1"></i></span><span class="v" data-sar="6144" data-d="0"></span></div>
+          <div class="br"><span>Local hysteresis</span><span class="t"><i data-sar="4096" data-max="6144" data-log="1"></i></span><span class="v" data-sar="4096" data-d="0"></span></div>
+          <div class="br"><span>Full scan cycle</span><span class="t"><i class="a" data-sar="384" data-max="6144" data-log="1"></i></span><span class="v" data-sar="384" data-d="0"></span></div>
+          <div class="br"><span>Naive irreversible</span><span class="t"><i data-sar="256" data-max="6144" data-log="1"></i></span><span class="v" data-sar="256" data-d="0"></span></div>
+        </div>
+        <p class="mute" style="font-size:14px;margin-top:10px">Log scale. Both hysteresis-free and local-hysteresis arms livelock and end masked with 320 violations; naive commit ends with 128 and wrong labels; the full scan cycle reaches zero violations at tick 8 for all 32 seeds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stage2" class="band">
+  <div class="wrap">
+    <h2>Stage 2: neural tests, six of seven gates</h2>
+    <div class="grid even">
+      <div>
+        <h3>N2, annular transport</h3>
+        <p>For a standard Gaussian \(z\) in 16 dimensions, project onto a known plane with \(\rho=\lVert Pz\rVert\); the target is \(y=\sqrt8\,(1+0.28\tanh(2(\rho-1.2)))\,Pz/\rho\). Vanilla flow matching learns \(y-z\) along a linear path. Laminar learns the minimum-jerk clock \(s(t)=10t^3-15t^4+6t^5\) with velocity \(s'(t)(y-z)\), which peaks at \(15/8\) mid-path, plus a skew penalty and inference guards.</p>
+        <p>At eight evaluations Laminar cut endpoint MSE 29.84% (0.018082 to 0.012686) and sliced W2 15.85%. Equal-arc turning rose (0.003124 to 0.012242) and raw midpoint skew rose, while the normalised skew fraction fell 24.15%. In the ordered replay, most of the endpoint gain arrived with the clock change, not the guards.</p>
+      </div>
+      <figure id="n2fig">
+        <div class="pair">
+          <div><p class="tag">Vanilla, \(s(t)=t\)</p><canvas id="n2a" style="aspect-ratio:1/1" aria-label="Gaussian particles transported to a ring along straight paths with a linear clock"></canvas><div class="read" id="n2ar"></div></div>
+          <div><p class="tag">Laminar, minimum-jerk \(s(t)\)</p><canvas id="n2b" style="aspect-ratio:1/1" aria-label="Gaussian particles transported to a ring with the minimum-jerk clock"></canvas><div class="read" id="n2br"></div></div>
+        </div>
+        <figcaption><b style="color:var(--ink)">Diffusing by flow-matching paths.</b> Each particle sits at \(x=(1-s(t))z+s(t)y\), the exact conditional path with no network; scroll drives \(t\). Red marks show where eight Euler evaluations land. Both clocks give straight conditional paths; the minimum-jerk clock lingers at both ends and hurries through the middle.</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid even" style="margin-top:clamp(40px,5vw,72px)">
+      <div id="n1fig">
+        <h3>N1, modular decoding: failed rows by arm</h3>
+        <p>Sixteen-symbol sequences mod 8 with eight cyclic constraints, decoded over 16 scans by a bidirectional network with twelve editable heads. Violation rate, five-seed mean over 20,480 rows.</p>
+        <div class="bars">
+          <div class="br"><span>Matched random reset</span><span class="t"><i data-sar="61.88" data-max="70"></i></span><span class="v" data-sar="61.88" data-d="2" data-u="%"></span></div>
+          <div class="br"><span>Naive irreversible</span><span class="t"><i data-sar="47.00" data-max="70"></i></span><span class="v" data-sar="47.00" data-d="2" data-u="%"></span></div>
+          <div class="br"><span>Unhysteretic remask</span><span class="t"><i data-sar="46.25" data-max="70"></i></span><span class="v" data-sar="46.25" data-d="2" data-u="%"></span></div>
+          <div class="br"><span>Shared-head verifier</span><span class="t"><i data-sar="44.27" data-max="70"></i></span><span class="v" data-sar="44.27" data-d="2" data-u="%"></span></div>
+          <div class="br"><span>Full scan cycle</span><span class="t"><i class="a" data-sar="22.66" data-max="70"></i></span><span class="v" data-sar="22.66" data-d="2" data-u="%"></span></div>
+        </div>
+        <p style="margin-top:18px">Full failed 51.80% fewer rows than irreversible decoding and 63.39% fewer than matched random reset, in all five seeds (two-sided sign test \(p=1/16\)). Skipping certified heads saved 40.94% of head evaluations with zero state differences. But it made 15,775 committed flips against 3,009 for unhysteretic remasking, so gate N1-2 failed. Replayed, those flips split three ways:</p>
+        <div class="split" aria-label="Flip attribution: 37.5 percent repair, 25.8 percent neutral, 36.7 percent regress">
+          <i style="background:var(--ink);color:var(--bg);width:37.5%">Repair 37.5%</i><i style="background:var(--line);color:var(--ink);width:25.8%">Neutral 25.8%</i><i style="background:var(--acc);width:36.7%">Regress 36.7%</i>
+        </div>
+      </div>
+      <div id="gatefig">
+        <h3>Preregistered gates</h3>
+        <ul class="gates">
+          <li><b>N1-1</b><span>At least 30% fewer failed rows than irreversible decoding: 51.80% fewer</span><span class="lt">PASS</span></li>
+          <li class="f"><b>N1-2</b><span>Fewer flips than unhysteretic remasking and 20% fewer failed rows than random reset: 15,775 against 3,009 flips</span><span class="lt">FAIL</span></li>
+          <li><b>N1-3</b><span>Skip at least 25% of heads with exact scan parity: 40.94%, zero differences</span><span class="lt">PASS</span></li>
+          <li><b>N1-4</b><span>N1 under 120 s in both runs: 2.745 and 2.905 s</span><span class="lt">PASS</span></li>
+          <li><b>N2-1</b><span>Finite metrics at both budgets for all seeds</span><span class="lt">PASS</span></li>
+          <li><b>N2-2</b><span>Cut MSE or sliced W2 by 15% at eight evaluations: MSE fell 29.84%; both smoothness metrics worsened</span><span class="lt">PASS</span></li>
+          <li><b>N2-3</b><span>Report work, time, throughput and memory: both runs recorded</span><span class="lt">PASS</span></li>
+        </ul>
+        <p class="how">The verdicts are decoded by the same latch rule as the scan-cycle section.</p>
+        <p class="mute" style="font-size:14px">The full native run, with split generation, training and evaluation, took 12.13 s; the repeat matched byte for byte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scope" class="band steel">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>What this does not show</h2>
+        <p>The tasks are synthetic. Five seeds give a smallest two-sided sign probability of \(1/16=0.0625\), and the post hoc replays reuse the original test data.</p>
+      </div>
+      <div>
+        <p>No result establishes natural-language accuracy, physical turbulence prediction, GPU latency or production energy savings. CPU timings compare a native implementation with eager scalar Python on one shared host.</p>
+        <p>The exact checks cover finite witnesses and identities. The replay checks scan histories, counts and comparisons on recorded decimals; it cannot certify floating-point training as exact real arithmetic. Neither the ordering audit nor local contraction proves convergence of the full learned system.</p>
+        <p>The paper's section 8 lists proposed transfer tests, each with a rejection rule, for structured text, image transport, field prediction, persistent SRAM, external codecs and Transformer quantisation. None has been run.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="run" class="band">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Run the evidence</h2>
+        <p>The harness needs Python 3.14, GNU Make and GCC 16.2.1 with C++20 and OpenMP. The full audit measures CPU timing and writes temporary binary traces.</p>
+        <p>The six suites run 420 exact-rational checks: diffusion 159, scan control 31, coupled controls 32, loops 76, relaminarisation 73 and hardware models 49. The Stage 2 replay checks 537,983 integer and rational conditions. Both run in three isolated interpreter modes.</p>
+      </div>
+      <div>
+        <div class="copy">
+          <pre id="code"><code>git clone https://github.com/Moissanite-Labs/diffusion.git
+cd diffusion
+make test                  # six suites and the Stage 1 engine
+bash tests/run_stage2.sh   # Stage 2 neural experiments</code></pre>
+          <button type="button" class="btn" id="copy">Copy</button>
+        </div>
+        <p class="mute" style="font-size:14px;margin-top:12px">The paper's numbers come from commit <code>eb00706</code> for Stage 1 and <code>93f18b3</code> for Stage 2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band night">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>Diffusion</h3>
+        <p class="mute" style="font-size:14px">Moissanite Labs. MIT licence. Every figure on this page is computed in your browser from the equation beside it. Scroll progress passes through the paper's minimum-jerk clock \(s(t)=10t^3-15t^4+6t^5\), except in Stage 2, where the clock is what is being compared.</p>
+      </div>
+      <div>
+        <h3>Paper</h3>
+        <ul>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/paper/v1/paper.pdf">PDF</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/paper/v1/paper.md">Markdown</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/paper/v1/paper.tex">TeX source</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Code and results</h3>
+        <ul>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/docs/ARCHITECTURE_DSSC_LAMINAR_PLC.md">Scan architecture</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/docs/OPERATORS_AND_OBSTRUCTIONS.md">Operators and obstructions</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/cpp20/stage1_dssc/RESULTS_STAGE1.md">Stage 1 results</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/cpp20/stage2_neural/RESULTS_STAGE2.md">Stage 2 results</a></li>
+          <li><a href="https://github.com/Moissanite-Labs/diffusion/blob/main/docs/STAGE2_SURPRISE_ANALYSIS.md">Stage 2 surprise analysis</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const clk = p => p * p * p * (10 + p * (-15 + 6 * p));     // minimum-jerk clock, paper §4.3
+const dclk = p => 30 * p * p * (1 - p) * (1 - p);
+const T0 = performance.now();
+function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function hash(a, b) { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* colours resolved from CSS custom properties at the element */
+function pal(el) {
+  const s = document.createElement('i'); s.style.display = 'none'; el.appendChild(s);
+  const o = {};
+  for (const k of ['ink', 'mute', 'acc', 'line', 'bg', 'steel']) { s.style.color = `var(--${k})`; o[k] = getComputedStyle(s).color.match(/[\d.]+/g).slice(0, 3).map(Number); }
+  s.remove();
+  const sec = el.closest('section,header,footer');
+  const bgc = getComputedStyle(el).backgroundColor, sbc = getComputedStyle(sec).backgroundColor;
+  const pick = c => { const m = c.match(/[\d.]+/g); return m && (m.length < 4 || +m[3] > 0) ? m.slice(0, 3).map(Number) : null; };
+  o.ground = pick(bgc) || pick(sbc) || o.bg;
+  return o;
+}
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+function size(cv) {
+  const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+  const W = Math.max(1, Math.round(w * d)), H = Math.max(1, Math.round(h * d));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w, h };
+}
+
+/* text masks rendered off-screen */
+function mask(W, H, draw) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+  draw(g, W, H);
+  const d = g.getImageData(0, 0, W, H).data, m = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) m[i] = d[i * 4] / 255;
+  return m;
+}
+function word(g, txt, W, H, fill = 0.8, x = W / 2, y = H / 2, maxW = W * 0.9) {
+  let s = H * fill; const f = z => `600 ${z}px "Inter Tight", Inter, sans-serif`;
+  g.font = f(s); let mw = g.measureText(txt).width;
+  if (mw > maxW) { s *= maxW / mw; g.font = f(s); }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const mt = g.measureText(txt);
+  g.fillText(txt, x, y + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2);
+}
+
+/* radix-2 FFT, in place */
+function fft1(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = (inv ? 2 : -2) * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < h; k++) {
+        const p = i + k, q = p + h, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+function fft2(re, im, W, H, inv) {
+  const r = new Float64Array(W), i2 = new Float64Array(W);
+  for (let y = 0; y < H; y++) { const o = y * W; for (let x = 0; x < W; x++) { r[x] = re[o + x]; i2[x] = im[o + x]; } fft1(r, i2, inv); for (let x = 0; x < W; x++) { re[o + x] = r[x]; im[o + x] = i2[x]; } }
+  const c = new Float64Array(H), ci = new Float64Array(H);
+  for (let x = 0; x < W; x++) { for (let y = 0; y < H; y++) { c[y] = re[y * W + x]; ci[y] = im[y * W + x]; } fft1(c, ci, inv); for (let y = 0; y < H; y++) { re[y * W + x] = c[y]; im[y * W + x] = ci[y]; } }
+}
+const fq = (i, N) => i < N / 2 ? i : i - N;
+
+/* scroll progress of an element: 0 as its top enters, 1 once it has risen by `span` viewports */
+function progOf(el, a = 0.95, span = 0.7) { const r = el.getBoundingClientRect(); return clamp((innerHeight * a - r.top) / (innerHeight * span)); }
+
+/* viz registry and frame loop */
+const V = [];
+const io = new IntersectionObserver(es => { for (const e of es) e.target.__v.vis = e.isIntersecting; }, { rootMargin: '120px 0px' });
+const ro = new ResizeObserver(es => { for (const e of es) { const v = e.target.__v; if (v && v.w !== e.contentRect.width) { v.w = e.contentRect.width; v.needInit = true; } } });
+function reg(v) {
+  Object.assign(v, { vis: false, needInit: true, lastP: -1, c: null });
+  v.el.__v = v; io.observe(v.el); ro.observe(v.el); V.push(v); return v;
+}
+let fontsReady = false;
+function frame(now) {
+  for (const v of V) {
+    if (!v.vis) continue;
+    if (!fontsReady && v.fonts) continue;
+    if (v.needInit) { v.c = pal(v.el); v.init && v.init(); v.needInit = false; v.lastP = -1; }
+    const p = RM ? 1 : (v.prog ? v.prog() : progOf(v.el));
+    if ((v.live && !RM) || Math.abs(p - v.lastP) > 1e-4) { v.draw(p, now); v.lastP = p; }
+  }
+  requestAnimationFrame(frame);
+}
+const recolor = () => { for (const v of V) v.needInit = true; };
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+
+/* ---------- Hero: Gaussian forward process reversed ---------- */
+reg({
+  el: $('#hero-fig'), cv: $('#hcv'), live: true, fonts: true,
+  init() {
+    const w = this.cv.clientWidth, h = this.cv.clientHeight, cell = w < 640 ? 6 : 9;
+    const C = Math.floor(w / cell), R = Math.floor(h / cell);
+    Object.assign(this, { C, R, cell, ox: (w - C * cell) / 2 + cell / 2, oy: (h - R * cell) / 2 + cell / 2 });
+    this.m = mask(C, R, (g, W, H) => word(g, 'diffusion', W, H, 0.92, W / 2, H / 2, W * 0.96));
+    const r = rng(11); this.e1 = new Float32Array(C * R); this.e2 = new Float32Array(C * R);
+    for (let i = 0; i < C * R; i++) { this.e1[i] = gauss(r); this.e2[i] = gauss(r); }
+  },
+  prog() { const intro = clamp((performance.now() - T0) / 3200) * 0.5; return Math.max(intro, clamp(scrollY / (innerHeight * 0.65))); },
+  draw(p, now) {
+    const { g, w, h } = size(this.cv), c = this.c;
+    g.clearRect(0, 0, w, h);
+    const t = 1 - clk(p), a = Math.cos(Math.PI * t / 2), s = Math.sin(Math.PI * t / 2);
+    const ph = RM ? 0 : now * 0.00035, cp = Math.cos(ph), sp = Math.sin(ph);
+    const P0 = new Path2D(), P1 = new Path2D(), P2 = new Path2D(), rm = this.cell * 0.46, r0 = this.cell * 0.09;
+    for (let y = 0, i = 0; y < this.R; y++) for (let x = 0; x < this.C; x++, i++) {
+      const X = this.ox + x * this.cell, Y = this.oy + y * this.cell;
+      const v = a * (2 * this.m[i] - 1) + s * (this.e1[i] * cp + this.e2[i] * sp);
+      const b = clamp((v + 1) / 2);
+      P0.rect(X - r0, Y - r0, 2 * r0, 2 * r0);
+      if (b < 0.04) continue;
+      const r = rm * Math.sqrt(b), P = v > 1.35 ? P2 : P1;
+      P.moveTo(X + r, Y); P.arc(X, Y, r, 0, 6.2832);
+    }
+    g.fillStyle = rgba(c.mute, 0.35); g.fill(P0);
+    g.fillStyle = rgba(c.ink); g.fill(P1);
+    g.fillStyle = rgba(c.acc); g.fill(P2);
+    $('#hread').innerHTML = `<span>t = <b>${t.toFixed(3)}</b></span><span>α<sub>t</sub> = <b>${a.toFixed(3)}</b></span><span>σ<sub>t</sub> = <b>${s.toFixed(3)}</b></span><span>signal-to-noise α²/σ² = <b>${s < 1e-6 ? '∞' : (a * a / (s * s)).toFixed(3)}</b></span>`;
+  }
+});
+
+/* ---------- Latch decoding (scan-cycle text, gate verdicts) ---------- */
+let HYST = true;
+function latchGroup(root, seed, K = 32, counter) {
+  const r = rng(seed), items = [];
+  for (const el of root.querySelectorAll('.lt')) {
+    const txt = el.textContent.replace(/\s+/g, ' ').trim();
+    el.textContent = '';
+    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = txt;
+    const vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true');
+    el.append(sr, vis);
+    const d = []; let dw = 0;
+    for (let i = 0; i < txt.length; i++) { if (i === 0 || txt[i - 1] === ' ') dw = 0.06 + 0.62 * r(); d.push(txt[i] === ' ' ? -1 : dw + 0.06 * r()); }
+    items.push({ el, txt, vis, d, id: items.length * 4099 + seed * 131, k: -1, hy: null, sw: 0, on: 0 });
+  }
+  const ABC = 'abcdefghijklmnopqrstuvwxyz';
+  function render(it, k) {
+    let html = '', run = '', cls = '', sw = 0, on = 0;
+    const flush = () => { if (run) html += cls ? `<span class="${cls}">${esc(run)}</span>` : esc(run); run = ''; };
+    for (let i = 0; i < it.txt.length; i++) {
+      const ch = it.txt[i];
+      let out = ch, cl = '';
+      if (it.d[i] >= 0) {
+        let L = 0, cnt = 0, s = -1;
+        for (let j = 1; j <= k; j++) {
+          s = 4 * (j / K - it.d[i]) + (hash(it.id + i, j) - 0.5) * 0.5;   // |u| <= 1/4
+          if (HYST) {
+            if (!L) { if (s >= 0.375) { if (++cnt >= 2) { L = 1; cnt = 0; sw++; } } else cnt = 0; }
+            else if (s <= -0.375) { L = 0; cnt = 0; sw++; }
+          } else {
+            if (!L && s >= 0) { L = 1; sw++; } else if (L && s < 0) { L = 0; sw++; }
+          }
+        }
+        on += L;
+        if (!L) {
+          if (k > 0 && s >= 0) {
+            cl = 'p';
+            if (hash(it.id + i, k + 977) > 0.3 + 0.5 * clamp(s)) { const q = ABC[(hash(i, k * 7 + it.id) * 26) | 0]; out = ch === ch.toUpperCase() && ch !== ch.toLowerCase() ? q.toUpperCase() : q; }
+          } else { cl = 'm'; out = '·'; }
+        }
+      }
+      if (cl !== cls) { flush(); cls = cl; }
+      run += out;
+    }
+    flush();
+    it.vis.innerHTML = html; it.sw = sw; it.on = on;
+  }
+  const total = items.reduce((n, it) => n + it.d.filter(x => x >= 0).length, 0);
+  return reg({
+    el: root, live: true,
+    draw() {
+      let changed = false;
+      for (const it of items) {
+        const k = RM ? K : Math.round(K * progOf(it.el, 0.95, 0.5));
+        if (k !== it.k || it.hy !== HYST) { it.k = k; it.hy = HYST; render(it, k); changed = true; }
+      }
+      if (changed && counter) {
+        const sw = items.reduce((n, it) => n + it.sw, 0), on = items.reduce((n, it) => n + it.on, 0), k = Math.max(...items.map(it => it.k));
+        counter.innerHTML = `<span>tick <b>${k}</b>/${K}</span><span>latched <b>${on}</b>/${total}</span><span>switches <b class="${HYST ? '' : 'a'}">${sw}</b></span>`;
+      }
+    },
+    redraw() { for (const it of items) it.k = -1; }
+  });
+}
+const L1 = latchGroup($('#stages'), 3, 32, $('#lread'));
+const L2 = latchGroup($('#gatefig'), 9, 24, null);
+for (const [id, on] of [['#hy-on', true], ['#hy-off', false]]) $(id).addEventListener('click', () => {
+  HYST = on; $('#hy-on').setAttribute('aria-pressed', on); $('#hy-off').setAttribute('aria-pressed', !on);
+});
+
+/* Theorem 2: three coupled latches */
+function ringSim(prio, T = 12) {
+  const L = [0, 0, 0], cnt = [0, 0, 0], pred = [2, 0, 1], hist = [], swAt = []; let sw = 0;
+  for (let t = 1; t <= T; t++) {
+    const snap = L.slice();                       // read all
+    for (let i = 0; i < 3; i++) {
+      const s = 1 - 2 * snap[pred[i]];
+      if (!snap[i]) { if (s >= 0.5) { if (++cnt[i] >= 2) { L[i] = 1; cnt[i] = 0; sw++; } } else cnt[i] = 0; }
+      else if (s <= -0.5 && (!prio || pred[i] < i)) { L[i] = 0; cnt[i] = 0; sw++; }
+    }
+    hist.push(L.slice()); swAt.push(sw);          // commit all
+  }
+  return { hist, swAt };
+}
+const RS = [ringSim(false), ringSim(true)];
+for (const j of [0, 1]) $('#r' + j).innerHTML = ['A', 'B', 'C'].map((n, i) => `<div class="row"><i>${n}</i>${RS[j].hist.map((_, t) => `<span data-i="${i}" data-t="${t}"></span>`).join('')}</div>`).join('');
+reg({
+  el: $('#ringfig'),
+  prog() { return progOf(this.el, 0.9, 0.6); },
+  draw(p) {
+    const k = Math.round(12 * p);
+    for (const j of [0, 1]) {
+      for (const s of $$(`#r${j} span`)) { const t = +s.dataset.t, i = +s.dataset.i; s.className = t < k ? (RS[j].hist[t][i] ? 'on' : '') : 'fut'; }
+      $('#r' + j + 'n').textContent = k ? RS[j].swAt[k - 1] : 0;
+    }
+  }
+});
+
+/* ---------- Hyperviscosity: Gaussian posterior mean, g_p(k) = 1/(1 + nu k^{2p}) ---------- */
+{
+  const W = 128, H = 64, N = W * H;
+  const kap = new Float64Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) kap[y * W + x] = Math.hypot(fq(x, W), 2 * fq(y, H)) / 4;
+  const r = rng(5);
+  let re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N; i++) { const k = kap[i]; if (k > 0 && k <= 9) { const a = Math.pow(k, -1.3); re[i] = a * gauss(r); im[i] = a * gauss(r); } }
+  fft2(re, im, W, H, true);
+  let m = 0, v = 0; for (let i = 0; i < N; i++) m += re[i] / N; for (let i = 0; i < N; i++) v += (re[i] - m) ** 2 / N;
+  const X0r = new Float64Array(N), X0i = new Float64Array(N); for (let i = 0; i < N; i++) X0r[i] = (re[i] - m) / Math.sqrt(v);
+  fft2(X0r, X0i, W, H, false);
+  const Er = new Float64Array(N), Ei = new Float64Array(N); for (let i = 0; i < N; i++) Er[i] = gauss(r);
+  fft2(Er, Ei, W, H, false);
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const og = off.getContext('2d'), img = og.createImageData(W, H);
+  const fr = new Float64Array(N), fi = new Float64Array(N);
+  function field(nu, p) {
+    const sn = Math.sqrt(nu);
+    for (let i = 0; i < N; i++) {
+      if (i === 0) { fr[i] = fi[i] = 0; continue; }          // mean mode handled separately
+      const g = 1 / (1 + nu * Math.pow(kap[i], 2 * p));
+      fr[i] = g * (X0r[i] + sn * Er[i]); fi[i] = g * (X0i[i] + sn * Ei[i]);
+    }
+    fft2(fr, fi, W, H, true);
+    return fr;
+  }
+  function paint(cv, f, c) {
+    const { g, w, h } = size(cv), D = img.data;
+    for (let i = 0; i < N; i++) {
+      const t = clamp(f[i] / 2.2, -1, 1), col = t < 0 ? mix(c.ground, c.ink, -t) : mix(c.ground, c.acc, t);
+      D[i * 4] = col[0]; D[i * 4 + 1] = col[1]; D[i * 4 + 2] = col[2]; D[i * 4 + 3] = 255;
+    }
+    og.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(off, 0, 0, w, h);
+  }
+  const gains = (nu, p, k) => 1 / (1 + nu * Math.pow(k, 2 * p));
+  reg({
+    el: $('#hyfig'),
+    prog() { return progOf(this.el, 0.95, 0.75); },
+    draw(p) {
+      const c = this.c, nu = Math.exp(Math.log(32) + (Math.log(1e-4) - Math.log(32)) * clk(p));
+      paint($('#hy1'), field(nu, 1), c);
+      paint($('#hy2'), field(nu, 2), c);
+      const { g, w, h } = size($('#hyg')), pad = 26, X = k => pad + (w - pad - 8) * k / 8, Y = y => 8 + (h - pad - 8) * (1 - y);
+      g.clearRect(0, 0, w, h);
+      g.strokeStyle = rgba(c.line); g.lineWidth = 1; g.beginPath(); g.moveTo(pad, 8); g.lineTo(pad, h - pad); g.lineTo(w - 8, h - pad); g.stroke();
+      g.font = '13px Inter, sans-serif'; g.fillStyle = rgba(c.mute);
+      for (const k of [1, 2, 4, 8]) { g.fillText(String(k), X(k) - 3, h - 8); g.beginPath(); g.setLineDash([2, 4]); g.moveTo(X(k), 8); g.lineTo(X(k), h - pad); g.stroke(); g.setLineDash([]); }
+      g.fillText('k', w - 18, h - 8); g.fillText('1', 8, 18);
+      for (const [pp, col] of [[1, c.ink], [2, c.acc]]) {
+        g.strokeStyle = rgba(col); g.lineWidth = 2.5; g.beginPath();
+        for (let i = 0; i <= 200; i++) { const k = 8 * i / 200; i ? g.lineTo(X(k), Y(gains(nu, pp, k))) : g.moveTo(X(k), Y(gains(nu, pp, k))); }
+        g.stroke();
+        const lk = pp === 1 ? 2.4 : 1.25, ly = Y(gains(nu, pp, lk));
+        g.fillStyle = rgba(col); g.font = '600 13px Inter, sans-serif'; g.fillText(`p = ${pp}`, X(lk) + 6, clamp(ly - 6, 20, h - pad - 4));
+      }
+      const sel = pp => (1 + nu * Math.pow(4, 2 * pp)) / (1 + nu);
+      $('#hyread').innerHTML = `<span>ν = <b>${nu < 0.01 ? nu.toExponential(1) : nu.toFixed(3)}</b></span><span>g(1) = <b>${gains(nu, 1, 1).toFixed(3)}</b></span><span>g(4): p=1 <b>${gains(nu, 1, 4).toFixed(4)}</b>, p=2 <b class="a">${gains(nu, 2, 4).toFixed(4)}</b></span><span>selectivity <b>${sel(1).toFixed(1)}</b> vs <b class="a">${sel(2).toFixed(1)}</b></span>`;
+    }
+  });
+}
+
+/* ---------- Reynolds–Orr: raw vs shifted Euler steps, h = 1/4 ---------- */
+{
+  const NMAX = 24;
+  // integer Euler steps; dots glide linearly between consecutive scans
+  const raw = (ex, ey, n) => { const f = Math.pow(0.75, n); return [f * (ex + (5 / 3) * n * ey), f * ey]; };   // (I + hJ)^n, n integer
+  const shf = (ex, ey, n) => {                                                                                   // (I + hJ_r)^n, eigen 7/8 and -3/8
+    const a = (ex + ey) / Math.SQRT2, b = (ex - ey) / Math.SQRT2;
+    const A = Math.pow(7 / 8, n) * a, B = Math.pow(-3 / 8, n) * b;
+    return [(A + B) / Math.SQRT2, (A - B) / Math.SQRT2];
+  };
+  const at = (fn, ex, ey, n) => { const k = Math.min(NMAX - 1, Math.floor(n)), f = n - k, [a, b] = fn(ex, ey, k), [c, d] = fn(ex, ey, k + 1); return [a + (c - a) * f, b + (d - b) * f]; };
+  const r = rng(21), E0 = []; for (let i = 0; i < 4000; i++) E0.push([gauss(r) * 0.17, gauss(r) * 0.17]);
+  function curve(fn) { const out = []; let e0 = 0; for (const [x, y] of E0) e0 += x * x + y * y; for (let n = 0; n <= NMAX; n++) { let e = 0; for (const [x, y] of E0) { const [a, b] = fn(x, y, n); e += a * a + b * b; } out.push(e / e0); } return out; }
+  const CR = curve(raw), CS = curve(shf), YMAX = Math.max(...CR) * 1.08;
+  function panel(cv, fn, C, rd, label) {
+    const v = reg({
+      el: cv, fonts: true,
+      init() {
+        const w = cv.clientWidth, h = cv.clientHeight, sp = w < 420 ? 4 : 5, ph = h * 0.72;
+        const C2 = Math.floor(w / sp), R2 = Math.floor(ph / sp);
+        const m = mask(C2, R2, (g, W, H) => word(g, 'stable', W, H, 0.62, W / 2, H / 2, W * 0.78));
+        this.pts = []; let j = 0;
+        for (let y = 0; y < R2; y++) for (let x = 0; x < C2; x++) if (m[y * C2 + x] > 0.5) this.pts.push([x * sp + sp / 2, y * sp + sp / 2, E0[j++ % E0.length]]);
+        this.ph = ph;
+      },
+      prog() { return progOf($('#orfig'), 0.95, 0.85); },
+      draw(p) {
+        const { g, w, h } = size(cv), c = this.c, n = NMAX * clk(p), ph = this.ph;
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = rgba(c.ink);
+        g.beginPath();
+        for (const [tx, ty, [ex, ey]] of this.pts) { const [a, b] = at(fn, ex, ey, n); g.rect(tx + a * ph - 1.2, ty + b * ph - 1.2, 2.4, 2.4); }
+        g.fill();
+        // energy strip
+        const top = ph + 10, bot = h - 22, X = k => 12 + (w - 24) * k / NMAX, Y = e => bot - (bot - top) * e / YMAX;
+        g.strokeStyle = rgba(c.line); g.lineWidth = 1; g.beginPath(); g.moveTo(12, Y(1)); g.lineTo(w - 12, Y(1)); g.stroke();
+        g.strokeStyle = rgba(c.mute, 0.6); g.lineWidth = 1.5; g.beginPath(); C.forEach((e, k) => k ? g.lineTo(X(k), Y(e)) : g.moveTo(X(k), Y(e))); g.stroke();
+        const upto = Math.floor(n + 1e-9);
+        g.fillStyle = rgba(c.acc); g.strokeStyle = rgba(c.acc); g.lineWidth = 2.5; g.beginPath(); for (let k = 0; k <= upto; k++) k ? g.lineTo(X(k), Y(C[k])) : g.moveTo(X(k), Y(C[k])); g.stroke();
+        g.beginPath(); for (let k = 0; k <= upto; k++) { g.moveTo(X(k) + 2.5, Y(C[k])); g.arc(X(k), Y(C[k]), 2.5, 0, 6.2832); } g.fill();
+        g.fillStyle = rgba(c.mute); g.font = '13px Inter, sans-serif'; g.fillText('energy ‖e‖² / ‖e₀‖² at each Euler step, 0 to 24', 12, h - 6);
+        const cur = C[upto], peak = Math.max(...C);
+        $(rd).innerHTML = `<span>step n = <b>${upto}</b></span><span>E/E₀ = <b class="${cur > 1 ? 'a' : ''}">${cur.toFixed(3)}</b></span><span>${label(peak)}</span>`;
+      }
+    });
+    return v;
+  }
+  panel($('#or1'), raw, CR, '#or1r', pk => `peak <b class="a">${pk.toFixed(2)}×</b>, rises on <b class="a">${CR.slice(1).filter((e, k) => e > CR[k]).length}</b> steps`);
+  panel($('#or2'), shf, CS, '#or2r', () => `rises on <b>${CS.slice(1).filter((e, k) => e > CS[k]).length}</b> of 24 steps`);
+}
+
+/* ---------- Helmholtz–Hodge: FFT projection of particle flow ---------- */
+{
+  const W = 128, H = 64, N = W * H;
+  let TASK = 'pot';
+  const F = { gx: null, gy: null, cx: null, cy: null, eg: 0, ec: 0, dot: 0 };
+  function build() {
+    const m = mask(W, H, (g, w, h) => word(g, 'potential', w, h, 0.62, w / 2, h / 2, w * 0.86));
+    const mr = Float64Array.from(m), mi = new Float64Array(N); fft2(mr, mi, W, H, false);
+    const r = rng(17);
+    const vxr = new Float64Array(N), vxi = new Float64Array(N), vyr = new Float64Array(N), vyi = new Float64Array(N);
+    const gxr = new Float64Array(N), gxi = new Float64Array(N), gyr = new Float64Array(N), gyi = new Float64Array(N);
+    const cxr = new Float64Array(N), cxi = new Float64Array(N), cyr = new Float64Array(N), cyi = new Float64Array(N);
+    const kxA = new Float64Array(N), kyA = new Float64Array(N);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, kx = 2 * Math.PI * fq(x, W) / W, ky = 2 * Math.PI * fq(y, H) / H, k2 = kx * kx + ky * ky;
+      kxA[i] = kx; kyA[i] = ky;
+      // potential Φ = -(G1.4 + 2.5 G14) * mask ; g = -∇Φ
+      const filt = -(Math.exp(-k2 * 1.4 * 1.4 / 2) + 2.5 * Math.exp(-k2 * 196 / 2));
+      const pr = filt * mr[i], pi = filt * mi[i];
+      gxr[i] = kx * pi; gxi[i] = -kx * pr; gyr[i] = ky * pi; gyi[i] = -ky * pr;   // -i k Φ̂ (forward FFT uses e^{-ikx})
+      // stream function ψ, c = (∂yψ, -∂xψ)
+      const amp = (Math.abs(fq(x, W)) <= 6 && Math.abs(fq(y, H)) <= 4 && k2 > 0) ? 1 : 0;
+      const sr = amp * gauss(r), si = amp * gauss(r);
+      cxr[i] = -ky * si; cxi[i] = ky * sr; cyr[i] = kx * si; cyi[i] = -kx * sr;
+    }
+    const nrm = (ar, ai, br, bi) => { let s = 0; for (let i = 0; i < N; i++) s += ar[i] ** 2 + ai[i] ** 2 + br[i] ** 2 + bi[i] ** 2; return Math.sqrt(s) / N; };   // real-space rms via Parseval
+    const ng = nrm(gxr, gxi, gyr, gyi), nc = nrm(cxr, cxi, cyr, cyi) / 1.35;
+    for (let i = 0; i < N; i++) { vxr[i] = gxr[i] / ng + cxr[i] / nc; vxi[i] = gxi[i] / ng + cxi[i] / nc; vyr[i] = gyr[i] / ng + cyr[i] / nc; vyi[i] = gyi[i] / ng + cyi[i] / nc; }
+    // Leray / Hodge projection of the summed field: ĝ = k (k·v̂)/|k|², ĉ = v̂ − ĝ
+    for (let i = 0; i < N; i++) {
+      const kx = kxA[i], ky = kyA[i], k2 = kx * kx + ky * ky;
+      if (!k2) { gxr[i] = gxi[i] = gyr[i] = gyi[i] = 0; } else {
+        const dr = (kx * vxr[i] + ky * vyr[i]) / k2, di = (kx * vxi[i] + ky * vyi[i]) / k2;
+        gxr[i] = kx * dr; gxi[i] = kx * di; gyr[i] = ky * dr; gyi[i] = ky * di;
+      }
+      cxr[i] = vxr[i] - gxr[i]; cxi[i] = vxi[i] - gxi[i]; cyr[i] = vyr[i] - gyr[i]; cyi[i] = vyi[i] - gyi[i];
+    }
+    for (const [a, b] of [[gxr, gxi], [gyr, gyi], [cxr, cxi], [cyr, cyi]]) fft2(a, b, W, H, true);
+    F.gx = gxr; F.gy = gyr; F.cx = cxr; F.cy = cyr;
+    let eg = 0, ec = 0, dot = 0; for (let i = 0; i < N; i++) { eg += gxr[i] ** 2 + gyr[i] ** 2; ec += cxr[i] ** 2 + cyr[i] ** 2; dot += gxr[i] * cxr[i] + gyr[i] * cyr[i]; }
+    F.eg = eg / (eg + ec); F.ec = ec / (eg + ec); F.dot = dot / Math.sqrt(eg * ec);
+  }
+  const samp = (A, x, y) => {
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const i = (a, b) => A[((b % H + H) % H) * W + ((a % W + W) % W)];
+    return (i(x0, y0) * (1 - fx) + i(x0 + 1, y0) * fx) * (1 - fy) + (i(x0, y0 + 1) * (1 - fx) + i(x0 + 1, y0 + 1) * fx) * fy;
+  };
+  let P = [];
+  const seed = n => { const r = rng(99); P = Array.from({ length: n }, () => [r() * W, r() * H]); };
+  const step = (s, dt) => {
+    const A = TASK === 'pot' ? 1 : 1 - s, B = TASK === 'pot' ? 1 - s : 1;
+    for (const q of P) {
+      if (Math.random() < 0.002) { q[0] = Math.random() * W; q[1] = Math.random() * H; continue; }
+      const ux = A * samp(F.gx, q[0], q[1]) + B * samp(F.cx, q[0], q[1]), uy = A * samp(F.gy, q[0], q[1]) + B * samp(F.cy, q[0], q[1]);
+      const sp = Math.hypot(ux, uy), lim = sp > 2.2 ? 2.2 / sp : 1;
+      q[0] = (q[0] + ux * lim * dt + W) % W; q[1] = (q[1] + uy * lim * dt + H) % H;
+    }
+  };
+  const v = reg({
+    el: $('#hdfig'), live: true, fonts: true,
+    init() { build(); seed(this.el.clientWidth < 600 ? 1800 : 3200); this.cleared = false; if (RM) for (let i = 0; i < 400; i++) step(1, 0.4); },
+    prog() { return progOf(this.el, 0.95, 0.8); },
+    draw(p) {
+      const { g, w, h } = size($('#hdc')), c = this.c, s = clk(p), sx = w / W, sy = h / H;
+      if (!RM) step(s, 0.32);
+      g.fillStyle = RM || !this.cleared ? rgba(c.ground) : rgba(c.ground, 0.22); g.fillRect(0, 0, w, h); this.cleared = true;
+      g.fillStyle = rgba(c.ink); g.beginPath();
+      for (const [x, y] of P) g.rect(x * sx - 0.8, y * sy - 0.8, 1.7, 1.7);
+      g.fill();
+      const kg = TASK === 'pot' ? 1 : (1 - s) ** 2, kc = TASK === 'pot' ? (1 - s) ** 2 : 1;
+      $('#hdg').style.width = (100 * F.eg * kg) + '%'; $('#hdcb').style.width = (100 * F.ec * kc) + '%';
+      $('#hdgv').textContent = (F.eg * kg).toFixed(3); $('#hdcv').textContent = (F.ec * kc).toFixed(3);
+      $('#hdread').innerHTML = `<span>s = <b>${s.toFixed(3)}</b></span><span>action ‖v‖² = <b>${(F.eg * kg + F.ec * kc).toFixed(3)}</b></span><span>⟨g, c⟩ / ‖g‖‖c‖ = <b>${F.dot.toExponential(1)}</b></span>`;
+    }
+  });
+  for (const [id, t] of [['#hd-pot', 'pot'], ['#hd-vor', 'vor']]) $(id).addEventListener('click', () => {
+    TASK = t; $('#hd-pot').setAttribute('aria-pressed', t === 'pot'); $('#hd-vor').setAttribute('aria-pressed', t === 'vor');
+    if (RM) { seed(P.length); for (let i = 0; i < 400; i++) step(1, 0.4); v.lastP = -1; }
+  });
+}
+
+/* ---------- Honeycomb: D = I − β(I − v̂v̂ᵀ) on streaklines ---------- */
+reg({
+  el: $('#hcfig'), live: true, fonts: true,
+  init() {
+    const w = $('#hcc').clientWidth, h = $('#hcc').clientHeight;
+    this.gap = w < 500 ? 3 : 4; this.mw = Math.ceil(w / 2); this.mh = Math.ceil(h / 2);
+    this.m = mask(this.mw, this.mh, (g, W, H) => word(g, 'laminar', W, H, 0.5, W / 2, H / 2, W * 0.84));
+    const r = rng(41); this.ph = Array.from({ length: Math.ceil(h / this.gap) + 2 }, () => [r() * 6.28, r() * 6.28, 0.7 + 0.6 * r()]);
+  },
+  prog() { return progOf(this.el, 0.95, 0.8); },
+  draw(p, now) {
+    const { g, w, h } = size($('#hcc')), c = this.c, beta = clk(p), T = RM ? 0 : now / 1000, A = Math.min(h * 0.09, 26);
+    g.clearRect(0, 0, w, h);
+    const rows = Math.floor(h / this.gap), line = new Path2D(), ink = new Path2D();
+    for (let j = 1; j < rows; j++) {
+      const y0 = j * this.gap, [a, b, q] = this.ph[j], my = Math.min(this.mh - 1, y0 >> 1);
+      const d = x => (Math.sin(0.018 * q * (x - 90 * T) + a) + 0.55 * Math.sin(0.047 * (x - 140 * T) + b)) / 1.55 * A * (1 - beta);
+      for (let x = 0; x <= w; x += 6) { const y = y0 + d(x); x ? line.lineTo(x, y) : line.moveTo(x, y); }
+      for (let x = 0; x < w; x += 2) if (this.m[my * this.mw + Math.min(this.mw - 1, x >> 1)] > 0.5) ink.rect(x, y0 + d(x) - 1.1, 2.2, 2.2);
+    }
+    g.strokeStyle = rgba(c.mute, 0.28); g.lineWidth = 1; g.stroke(line);
+    g.fillStyle = rgba(c.ink); g.fill(ink);
+    const tl = 100 * (1 - beta);
+    $('#hct').setAttribute('y2', 150 - Math.max(tl, 0.01)); $('#hct').style.opacity = tl < 3 ? 0 : 1;
+    $('#hctl').setAttribute('y', Math.min(140, 150 - tl + 12));
+    const tr = (1 - beta) ** 2;
+    $('#hcread').innerHTML = `<span>β = <b>${beta.toFixed(3)}</b></span><span>axial energy kept <b>1</b></span><span>transverse energy kept (1 − β)² = <b class="a">${tr === 0 ? '0' : tr < 1e-4 ? tr.toExponential(1) : tr.toFixed(4)}</b></span>`;
+  }
+});
+
+/* ---------- KKT: sequential vs joint projection ---------- */
+{
+  const S = 100, X = x => (x + 1.15) * S, Y = y => (1.95 - y) * S;
+  const g = $('#kk');
+  reg({
+    el: $('#kkfig'),
+    init() {
+      g.innerHTML = `
+        <polygon points="${X(0)},${Y(1)} ${X(0.95)},${Y(1.95)} ${X(0)},${Y(1.95)}" fill="var(--acc)" opacity=".14"/>
+        <text x="${X(0.08)}" y="${Y(1.75)}" font-size="13" fill="var(--acc)">feasible</text>
+        <line x1="${X(-1.15)}" y1="${Y(0)}" x2="${X(1.85)}" y2="${Y(0)}" stroke="var(--line)"/>
+        <line x1="${X(0)}" y1="${Y(-0.85)}" x2="${X(0)}" y2="${Y(1.95)}" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="${X(-1.15)}" y1="${Y(-0.15)}" x2="${X(0.95)}" y2="${Y(1.95)}" stroke="var(--ink)" stroke-width="2"/>
+        <text x="${X(0.06)}" y="${Y(-0.7)}" font-size="13" fill="var(--mute)">x ≥ 0</text>
+        <text x="${X(-1.1)}" y="${Y(0.15)}" font-size="13" fill="var(--mute)">−x + y ≥ 1</text>
+        <path id="kks" d="M${X(0.5)} ${Y(0)}L${X(-0.25)} ${Y(0.75)}" stroke="var(--mute)" stroke-dasharray="4 4" fill="none"/>
+        <path id="kkj" d="M${X(0.5)} ${Y(0)}L${X(0)} ${Y(1)}" stroke="var(--acc)" stroke-dasharray="4 4" fill="none"/>
+        <circle cx="${X(0.5)}" cy="${Y(0)}" r="5" fill="var(--ink)"/>
+        <text x="${X(0.56)}" y="${Y(-0.12)}" font-size="14" fill="var(--ink)">p = (1/2, 0)</text>
+        <circle id="kms" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
+        <circle id="kmj" r="6" fill="var(--acc)"/>
+        <text id="kts" font-size="13" fill="var(--ink)"><tspan id="kts1">sequential</tspan><tspan id="kts2">(−1/4, 3/4)</tspan></text>
+        <text id="ktj" font-size="13" fill="var(--acc)" font-weight="600">joint (0, 1)</text>`;
+    },
+    prog() { return progOf(this.el, 0.9, 0.6); },
+    draw(p) {
+      const q = clk(p), sx = 0.5 - 0.75 * q, sy = 0.75 * q, jx = 0.5 - 0.5 * q, jy = q;
+      $('#kms').setAttribute('cx', X(sx)); $('#kms').setAttribute('cy', Y(sy));
+      $('#kmj').setAttribute('cx', X(jx)); $('#kmj').setAttribute('cy', Y(jy));
+      for (const [id, dy] of [['#kts1', -40], ['#kts2', -24]]) { $(id).setAttribute('x', 6); $(id).setAttribute('y', Y(sy) + dy); } $('#kts').style.opacity = q > 0.9 ? 1 : 0;
+      $('#ktj').setAttribute('x', X(jx) + 12); $('#ktj').setAttribute('y', Y(jy) + 20); $('#ktj').style.opacity = q > 0.9 ? 1 : 0;
+      const h1 = sx, d2 = (jx - 0.5) ** 2 + jy ** 2;
+      $('#kkread').innerHTML = `<span>sequential h₁ = <b class="${h1 < 0 ? 'a' : ''}">${h1.toFixed(3)}</b></span><span>joint ‖w − p‖² = <b>${d2.toFixed(3)}</b></span><span>multipliers <b>(1/2, 1)</b></span>`;
+      $('#au1').style.width = (100 * 210 / 435 * q) + '%'; $('#au2').style.width = (100 * 225 / 435 * q) + '%';
+    }
+  });
+}
+
+/* ---------- Silicon Mirror: damped Jacobi scans of Δu = Δu*, exact per mode ---------- */
+{
+  const W = 256, H = 128, N = W * H, w0 = 2 / 3;
+  let Ur, Ui, mu;
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const og = off.getContext('2d'), img = og.createImageData(W, H);
+  const fr = new Float64Array(N), fi = new Float64Array(N);
+  reg({
+    el: $('#smfig'), fonts: true,
+    init() {
+      const m = mask(W, H, (g, w, h) => {
+        const boxes = [['Reg', '1', 1.2], ['L1', '5', 1.7], ['L2', '20', 2.2], ['HBM', '640', 3.6]], tot = boxes.reduce((s, b) => s + b[2], 0), gap = 8, avail = w - 24 - gap * 3;
+        let x = 12;
+        for (const [n, cst, wt] of boxes) {
+          const bw = avail * wt / tot, bh = h * (0.34 + 0.12 * wt);
+          const y = (h - bh) / 2;
+          g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, y, bw, bh, 6); g.fill();
+          g.fillStyle = '#000'; g.font = `600 ${Math.min(22, bw * 0.32)}px "Inter Tight", Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(n, x + bw / 2, h / 2 - 9); g.font = `500 ${Math.min(16, bw * 0.24)}px Inter, sans-serif`; g.fillText(cst, x + bw / 2, h / 2 + 13);
+          x += bw + gap;
+        }
+      });
+      Ur = Float64Array.from(m); Ui = new Float64Array(N); fft2(Ur, Ui, W, H, false);
+      mu = new Float64Array(N);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const cc = (Math.cos(2 * Math.PI * x / W) + Math.cos(2 * Math.PI * y / H)) / 2; mu[y * W + x] = 1 - w0 * (1 - cc); }
+    },
+    prog() { return progOf(this.el, 0.95, 0.9); },
+    draw(p) {
+      const c = this.c, K = Math.expm1(clk(p) * Math.log(200001));
+      for (let i = 0; i < N; i++) {
+        if (i === 0) { fr[0] = Ur[0]; fi[0] = Ui[0]; continue; }        // mean is a public anchor
+        const m = mu[i], f = 1 - (m >= 0 ? Math.pow(m, K) : Math.pow(-m, K) * Math.cos(Math.PI * K));
+        fr[i] = f * Ur[i]; fi[i] = f * Ui[i];
+      }
+      fft2(fr, fi, W, H, true);
+      const D = img.data;
+      for (let i = 0; i < N; i++) {
+        const u = fr[i], t = clamp(u); let col = mix(c.ground, c.ink, t);
+        const over = u > 1.06 ? clamp((u - 1.06) * 4) : u < -0.06 ? clamp((-0.06 - u) * 4) : 0;
+        if (over) col = mix(col, c.acc, over);
+        D[i * 4] = col[0]; D[i * 4 + 1] = col[1]; D[i * 4 + 2] = col[2]; D[i * 4 + 3] = 255;
+      }
+      og.putImageData(img, 0, 0);
+      const { g, w, h } = size($('#smc')); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(off, 0, 0, w, h);
+      const Ki = Math.max(1, Math.round(K)), ratio = 1 / Ki + 1 / 128;
+      $('#smread').innerHTML = `<span>scans K = <b>${K < 10 ? K.toFixed(2) : fmt(Math.round(K), 0)}</b></span><span>slowest mode error μ<sup>K</sup> = <b>${Math.pow(mu[1], K).toFixed(3)}</b></span><span>on-chip / streaming = 1/K + 1/128 = <b class="a">${ratio.toFixed(4)}</b></span>`;
+      $('#smk1').textContent = $('#smk2').textContent = fmt(Ki, 0);
+      $('#sms').style.width = '100%'; $('#smsv').textContent = fmt(640 * Ki, 0);
+      $('#smo').style.width = (100 * ratio) + '%'; $('#smov').textContent = fmt(640 + 5 * Ki, 0);
+      const inn = 500 * Ki, ext = 600 + 100 * Ki, mx = Math.max(inn, ext);
+      $('#smi').style.width = (100 * inn / mx) + '%'; $('#smiv').textContent = fmt(inn, 0);
+      $('#sme').style.width = (100 * ext / mx) + '%'; $('#smev').textContent = fmt(ext, 0);
+    }
+  });
+}
+
+/* ---------- Successive approximation, MSB first ---------- */
+function sarGroup(root) {
+  const els = [...root.querySelectorAll('[data-sar]')];
+  for (const e of els) if (e.tagName !== 'I') e.dataset.txt = fmt(+e.dataset.sar, +e.dataset.d) + (e.dataset.u || '');
+  return reg({
+    el: root,
+    prog() { return progOf(this.el, 0.95, 0.7); },
+    draw(p) {
+      const bits = Math.round(16 * clk(p));
+      for (const e of els) {
+        const v = +e.dataset.sar;
+        if (e.tagName === 'I') {
+          const mx = +e.dataset.max, frac = e.dataset.log ? Math.log10(1 + v) / Math.log10(1 + mx) : v / mx;
+          e.style.width = (100 * Math.floor(frac * 2 ** bits) / 2 ** bits) + '%';
+        } else if (bits >= 16) e.textContent = e.dataset.txt;
+        else {
+          const mx = 2 ** Math.ceil(Math.log2(v + 1)), q = Math.floor(v / mx * 2 ** bits) / 2 ** bits * mx;
+          e.textContent = fmt(q, +e.dataset.d) + (e.dataset.u || '');
+        }
+      }
+    }
+  });
+}
+sarGroup($('#s1fig')); sarGroup($('#n1fig'));
+
+/* ---------- Stage 2: flow-matching conditional paths ---------- */
+{
+  const r = rng(8), Z = [];
+  for (let i = 0; i < 1100; i++) {
+    const zx = gauss(r), zy = gauss(r), rho = Math.hypot(zx, zy), R = Math.sqrt(8) * (1 + 0.28 * Math.tanh(2 * (rho - 1.2)));
+    Z.push([zx, zy, R * zx / rho, R * zy / rho]);
+  }
+  const fig = $('#n2fig');
+  function panel(cv, sfn, dfn, rd) {
+    reg({
+      el: cv,
+      prog() { return progOf(fig, 0.95, 0.85); },
+      draw(t) {
+        const { g, w, h } = size(cv), c = this.c, S = Math.min(w, h) / 9.2, cx = w / 2, cy = h / 2, s = sfn(t);
+        g.clearRect(0, 0, w, h);
+        g.strokeStyle = rgba(c.line); g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, Math.sqrt(8) * S, 0, 6.2832); g.stroke();
+        g.strokeStyle = rgba(c.mute, 0.16); g.beginPath();
+        for (let i = 0; i < Z.length; i += 2) { const [zx, zy, yx, yy] = Z[i]; g.moveTo(cx + zx * S, cy + zy * S); g.lineTo(cx + ((1 - s) * zx + s * yx) * S, cy + ((1 - s) * zy + s * yy) * S); }
+        g.stroke();
+        g.fillStyle = rgba(c.acc); g.beginPath();
+        for (let i = 0; i < 36; i++) { const [zx, zy, yx, yy] = Z[i]; for (let k = 0; k <= 8 && k / 8 <= t + 1e-9; k++) { const sk = sfn(k / 8); g.rect(cx + ((1 - sk) * zx + sk * yx) * S - 1.4, cy + ((1 - sk) * zy + sk * yy) * S - 1.4, 2.8, 2.8); } }
+        g.fill();
+        g.fillStyle = rgba(c.ink); g.beginPath();
+        for (const [zx, zy, yx, yy] of Z) g.rect(cx + ((1 - s) * zx + s * yx) * S - 1.1, cy + ((1 - s) * zy + s * yy) * S - 1.1, 2.2, 2.2);
+        g.fill();
+        $(rd).innerHTML = `<span>t = <b>${t.toFixed(2)}</b></span><span>s = <b>${s.toFixed(3)}</b></span><span>s′ = <b class="${dfn(t) > 1 ? 'a' : ''}">${dfn(t).toFixed(3)}</b></span>`;
+      }
+    });
+  }
+  panel($('#n2a'), t => t, () => 1, '#n2ar');
+  panel($('#n2b'), clk, dclk, '#n2br');
+}
+
+/* copy */
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#code').textContent); $('#copy').textContent = 'Copied'; }
+  catch { $('#copy').textContent = 'Select and copy'; }
+  setTimeout(() => $('#copy').textContent = 'Copy', 1800);
+});
+
+const go = () => { if (fontsReady) return; fontsReady = true; recolor(); };
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(go); setTimeout(go, 2500);
+requestAnimationFrame(frame);
+}
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],ignoredTags:['script','noscript','style','textarea','pre','code','svg','canvas']})"></script>
+</body>
+</html>
