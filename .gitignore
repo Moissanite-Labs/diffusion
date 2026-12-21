@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.o
+*.so
+*.splits
+cpp20/stage1_dssc/dssc_stage1
+cpp20/stage2_neural/dssc_stage2_neural
+.cache/
+*.log
+*.bin
+cpp20/stage1_dssc/*.json
