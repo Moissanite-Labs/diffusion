@@ -24,7 +24,7 @@ The Stage-1 engine passes 100/100 gates on manufactured discrete and continuous 
 
 ## Quickstart
 
-The initial implementation branch contains the test harness. It requires Python 3.14, GNU Make and GCC 16.2.1 with C++20 and OpenMP. The complete audit measures CPU timing and writes temporary binary traces.
+The test harness requires Python 3.14, GNU Make and GCC 16.2.1 with C++20 and OpenMP. The complete audit measures CPU timing and writes temporary binary traces.
 
 ```sh
 make test
@@ -35,6 +35,8 @@ Or run the same harness directly.
 ```sh
 bash tests/run_all.sh
 ```
+
+See the [scan architecture](docs/ARCHITECTURE_DSSC_LAMINAR_PLC.md), [operator reference](docs/OPERATORS_AND_OBSTRUCTIONS.md) and [Stage-1 results](cpp20/stage1_dssc/RESULTS_STAGE1.md).
 
 ### Stage 2 neural replay
 
