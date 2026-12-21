@@ -105,6 +105,40 @@ def verify_splits(data):
             'global_unique_test': {k: len(v) for k, v in sorted(test.items())}}
 
 
+def finite_number(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def n2_metric_gate(seeds):
+    """Check each requested metric for every seed, arm and NFE budget."""
+    return len(seeds) == 5 and all(
+        len(pair) == 2 and all(
+            all(finite_number(row.get(key)) for key in N2_METRICS) for row in pair)
+        for seed in seeds
+        for pair in (seed['vanilla']['eval'], seed['laminar']['eval'], seed['laminar']['null'])
+    )
+
+
+def n2_reporting_gate(seeds, perf):
+    """Check raw training work/footprint and derived timing/throughput."""
+    training_fields = ('samples', 'macs', 'sum_worker_seconds',
+                       'samples_per_worker_second', 'dense_gflops_per_worker_second')
+    phase_fields = ('n2_wall', 'n2_phase_samples_per_wall_second', 'n2_phase_dense_gflops')
+    names = ('vanilla', 'laminar')
+    def positive(row, keys):
+        return all(finite_number(row.get(key)) and row[key] > 0 for key in keys)
+    return len(seeds) == 5 and len(perf) == 2 and all(
+        positive(seed[name], ('train_macs', 'working_bytes'))
+        for seed in seeds for name in names
+    ) and all(
+        positive(run, phase_fields)
+        and all(positive(run.get(name + '_training', {}), training_fields) for name in names)
+        and len(run['seeds']) == 5
+        and all(positive(seed, ('vanilla_train', 'laminar_train')) for seed in run['seeds'])
+        for run in perf
+    )
+
+
 def verify_structure(science, times):
     require(not science['train_only'], 'Training-only result')
     expected = {'n1_train': 2048, 'n1_test': 512, 'n2_train': 4096, 'n2_test': 1024,
@@ -199,10 +233,9 @@ def audit():
         'N1-3': {'pass': 4*sum(skip_counts) <= 3*sum(dense_counts) and parity == 0 and same_outputs,
                     'threshold': '>=25% token-step head skip AND exact dense/sparse parity'},
         'N1-4': {'pass': all(t['generation']+t['n1_wall'] < 120 for t in times), 'threshold': '<120 seconds N1 wall time, both runs'},
-        'N2-1': {'pass': True, 'threshold': 'all requested finite metrics across five seeds and two NFE budgets'},
+        'N2-1': {'pass': n2_metric_gate(seeds), 'threshold': 'all requested finite metrics across five seeds and two NFE budgets'},
         'N2-2': {'pass': any(checks.values()), 'threshold': '>=15% lower MSE or sliced W2 OR >=25% lower curvature or curl RMS at NFE 8',
                     'metric_pass': checks},
-        'N2-3': {'pass': True, 'threshold': 'training work, time, throughput and working-set bytes reported'},
     }
     perf = []
     for t in times:
@@ -219,6 +252,8 @@ def audit():
         entry['n2_phase_samples_per_wall_second'] = 10*4096*24/t['n2_wall']
         entry['n2_phase_dense_gflops'] = 2*sum(s[m]['train_macs'] for s in seeds for m in ('vanilla', 'laminar'))/t['n2_wall']/1e9
         perf.append(entry)
+    gates['N2-3'] = {'pass': n2_reporting_gate(seeds, perf),
+                     'threshold': 'training work, time, throughput and working-set bytes reported'}
     training = {name: {'parameters': seeds[0][name]['params'], 'working_bytes': seeds[0][name]['working_bytes'],
                        'initial_loss': stats([s[name]['loss'][0] for s in seeds]),
                        'final_loss': stats([s[name]['loss'][-1] for s in seeds]),
@@ -270,10 +305,6 @@ def main():
     if args.run:
         run_native()
     result = audit()
-    expected = {'N1-1': True, 'N1-2': False, 'N1-3': True, 'N1-4': True,
-                'N2-1': True, 'N2-2': True, 'N2-3': True}
-    require({name: gate['pass'] for name, gate in result['kill_gates'].items()} == expected,
-            'Unexpected scientific gate results')
     require(result['n1_skip']['literal_scan_parity_diff'] == 0, 'Scan parity failure')
     require(result['n1_skip']['matched_reset_budget_diff'] == 0, 'Reset budget mismatch')
     require(all(value == 0 for value in result['splits']['global_exact_overlap'].values()),

@@ -38,6 +38,19 @@ bash tests/run_all.sh
 
 See the [scan architecture](docs/ARCHITECTURE_DSSC_LAMINAR_PLC.md), [operator reference](docs/OPERATORS_AND_OBSTRUCTIONS.md) and [Stage-1 results](cpp20/stage1_dssc/RESULTS_STAGE1.md).
 
+### Stage 2 neural replay
+
+Run `bash tests/run_stage2.sh` on an x86-64 CPU with AVX-512. The
+native build and instrumented replay require GNU `g++` with C++20
+and OpenMP support (measured with GCC 16.2.1), GNU Make, and
+Python 3.14. The full replay cannot run natively on arm64 Macs.
+Run `python3 -I -B tests/test_stage2_audit.py` on any host to exercise
+the audit logic on synthetic data without compiling the engine.
+
+Scientific gates are reported from the measured data, not used as
+an expected pass/fail snapshot. Invalid inputs, replay discrepancies,
+or broken protocol invariants still fail the audit.
+
 ## License
 
 MIT.
