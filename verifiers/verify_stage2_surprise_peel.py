@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Exact certificates and discrete replay. Decimal observations are read as rationals."""
+"""Exact certificates and discrete replay. Decimal observations are read as rationals.
+
+This is a frozen reference: the C++ source is sealed by SHA-256. The
+instrumented probe is built by 26 literal replacements, each required to
+match exactly once. A source edit requires reviewing the seal and those
+replacements, then revalidating the replay.
+"""
 import bz2
 import csv
 import hashlib
