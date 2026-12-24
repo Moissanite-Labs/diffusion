@@ -1,0 +1,13 @@
+weights 25964c58f00ab93d49685d3bbc1683a54ec378f213f8173b9cea9a6df989155f
+prompt [750, 912, 2877, 11, 293, 982, 262, 470] rows 73 open 65 63 changed [8, 10]
+layer unique_routes_t0,t1 unchanged_route_count/same_id changed_K_same_id K_delta_rank@1e-4rel tail_energy_after_8
+0 9 10 71 71 0 0 0
+1 10 12 64 71 71 65 0.04912555
+6 25 27 39 71 71 71 0.06749609
+12 46 52 4 71 71 71 0.1490907
+23 24 29 17 71 71 71 0.08266443
+cache_layer selection count max_abs_logit_change top1_changes
+0 first 35 0.0 0
+0 shuffled 35 0.0 0
+12 first 35 0.7135286331176758 1
+12 shuffled 35 0.5820690393447876 1
