@@ -17,6 +17,6 @@
 
 Scroll progress passes through the paper's minimum-jerk clock `s(t) = 10t³ − 15t⁴ + 6t⁵`. With reduced motion every figure is drawn in its final state.
 
-Link previews on X, iMessage and other apps use the Open Graph and X card tags in `index.html`, with `og.png` (1200 × 630) as the image. `card.html` is its source, with the command to regenerate it. The image URL points at `og.png` on `main`, so it resolves once this folder is merged, wherever the page is hosted.
+Link previews on X, iMessage and other apps use the Open Graph and X card tags in `index.html`, with `og.png` (1200 × 630) as the image. `card.html` is its source, with the command to regenerate it. The canonical URL and image both use the live GitHub Pages origin. Pages publishes `og.png` alongside the HTML, so the card does not depend on GitHub Raw.
 
 Open `index.html` directly, or serve the folder with any static host such as GitHub Pages. Fonts and KaTeX load from public CDNs.
