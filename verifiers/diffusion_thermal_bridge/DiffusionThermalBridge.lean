@@ -1,13 +1,11 @@
 /-!
-Exact rational bridge between Tweedie shrinkage, the Tikhonov resolvent,
-Woodbury rank-1 update, reversible Dirichlet dissipation, discrete
-Helmholtz-Hodge orthogonality, the sharp diffusion step-size cliff,
-and the 2 by 2 variance-preserving downdate (live gain, freeze excess,
-both orthogonal frames, and the 3 by 3 Hadamard numerator).
+Collection of independent integer and rational identities motivated by diffusion
+and reversible Markov models. This is not a formalized bridge between physical
+models. The scalar shrinkage reading as Gaussian denoising assumes a Gaussian
+prior and additive Gaussian noise; neither distribution is defined here.
 
-`Q` is an integer pair `(num, den)` with `den > 0`. Equality of rationals is
-cross-multiplication `a.num * b.den = b.num * a.den`, and the field operations
-are proved congruent to that relation.
+Q is an integer pair (num, den) with den > 0. Rational equality is
+cross-multiplication; the listed arithmetic operations respect it.
 -/
 
 namespace DiffusionThermal
@@ -204,7 +202,7 @@ theorem Q.inv_pos_of_pos {a : Q} (ha : Q.pos a) : Q.pos (a.inv (int_pos_ne_zero 
   rw [Int.sign_eq_one_of_pos ha, Int.mul_one]
   exact a.den_pos
 
-/-! ## Tweedie shrinkage, Tikhonov resolvent, Woodbury rank-1 -/
+/-! ## Scalar Tweedie, Tikhonov and Woodbury forms (Gaussian interpretation external) -/
 
 def Q.tikhonov (sigma2 lam : Q) (h : (Q.one.add (sigma2.mul lam)).num ≠ 0) : Q :=
   (Q.one.add (sigma2.mul lam)).inv h
@@ -393,9 +391,9 @@ theorem woodbury_eq_tikhonov (sigma2 lam : Q) (hs : Q.pos sigma2) (hl : Q.pos la
   rw [hw.1, hw.2, ht.1, ht.2]
   exact woodbury_cross sigma2.num sigma2.den lam.num lam.den
 
-/-- `det(diag(alpha, beta) + u v^T)` equals the cleared Woodbury denominator
+/-- `det(diag(alpha, beta) + u v^T)` equals the expanded two-by-two determinant
 `alpha * beta + alpha * (u2 * v2) + beta * (u1 * v1)`, for every integer entry. -/
-theorem woodbury_rank1_det (alpha beta u1 u2 v1 v2 : Int) :
+theorem diagonal_rank1_det2_identity (alpha beta u1 u2 v1 v2 : Int) :
     (alpha + u1 * v1) * (beta + u2 * v2) - (u1 * v2) * (u2 * v1)
       = alpha * beta + alpha * (u2 * v2) + beta * (u1 * v1) := by
   grind
@@ -408,7 +406,7 @@ theorem mat2_adjugate_identity (a b c d : Int) :
           c * (-b) + d * a = a * d - b * c := by
   grind
 
-/-! ## Reversible Dirichlet form, Schnakenberg, Jarzynski -/
+/-! ## Two-state Dirichlet form and detailed-balance product identities -/
 
 def pairing2 (W12 W21 pi1 pi2 u1 u2 : Int) : Int :=
   u1 * ((W21 * pi1) * (u2 - u1)) + u2 * ((W12 * pi2) * (u1 - u2))
@@ -456,7 +454,7 @@ theorem dirichlet_form_nonneg (W12 W21 pi1 pi2 u1 u2 : Int)
   have s2 : 0 ≤ (u2 - u1) * (u2 - u1) := sq_nonneg_mul (u2 - u1)
   exact Int.add_nonneg (Int.mul_nonneg h1 s1) (Int.mul_nonneg h2 s2)
 
-theorem entropy_dissipation_nonpos (W12 W21 pi1 pi2 u1 u2 : Int)
+theorem neg_dirichlet2_nonpos (W12 W21 pi1 pi2 u1 u2 : Int)
     (hw12 : 0 ≤ W12) (hw21 : 0 ≤ W21) (hp1 : 0 ≤ pi1) (hp2 : 0 ≤ pi2) :
     -dirichlet2 W12 W21 pi1 pi2 u1 u2 ≤ 0 :=
   Int.neg_nonpos_of_nonneg (dirichlet_form_nonneg W12 W21 pi1 pi2 u1 u2 hw12 hw21 hp1 hp2)
@@ -500,33 +498,33 @@ theorem dirichlet_constant_on_component (W12 W21 pi1 pi2 u1 u2 : Int)
   · intro hu
     exact hiff.mpr (Or.inr hu)
 
-theorem schnakenberg_cycle_product
+theorem detailed_balance_cycle_product_weighted
     (W12 W23 W31 W21 W32 W13 pi1 pi2 pi3 : Int)
     (e12 : W12 * pi2 = W21 * pi1) (e23 : W23 * pi3 = W32 * pi2)
     (e31 : W31 * pi1 = W13 * pi3) :
     W12 * W23 * W31 * pi1 * pi2 * pi3 = W21 * W32 * W13 * pi1 * pi2 * pi3 := by
   grind
 
-theorem schnakenberg_rate_product
+theorem detailed_balance_cycle_rate_product
     (W12 W23 W31 W21 W32 W13 pi1 pi2 pi3 : Int)
     (e12 : W12 * pi2 = W21 * pi1) (e23 : W23 * pi3 = W32 * pi2)
     (e31 : W31 * pi1 = W13 * pi3)
     (p1 : pi1 ≠ 0) (p2 : pi2 ≠ 0) (p3 : pi3 ≠ 0) :
     W12 * W23 * W31 = W21 * W32 * W13 := by
-  have h := schnakenberg_cycle_product W12 W23 W31 W21 W32 W13 pi1 pi2 pi3 e12 e23 e31
+  have h := detailed_balance_cycle_product_weighted W12 W23 W31 W21 W32 W13 pi1 pi2 pi3 e12 e23 e31
   apply Int.eq_of_mul_eq_mul_right p1
   apply Int.eq_of_mul_eq_mul_right p2
   apply Int.eq_of_mul_eq_mul_right p3
   exact h
 
 /-- Two-step path weight telescopes: the intermediate mass `piy` cancels. -/
-theorem jarzynski_two_step
+theorem two_step_path_reversibility
     (Wyx Wxy Wzy Wyz pix piy piz : Int)
     (hxy : Wyx * pix = Wxy * piy) (hyz : Wzy * piy = Wyz * piz) :
     Wyx * Wzy * pix = Wxy * Wyz * piz := by
   grind
 
-/-! ## Discrete Helmholtz-Hodge: gradient orthogonal to circulation -/
+/-! ## Unweighted triangle and square: gradient orthogonal to constant circulation -/
 
 theorem sq_sum3_expand (a b c k : Int) :
     (a + k) * (a + k) + (b + k) * (b + k) + (c + k) * (c + k)
@@ -542,7 +540,7 @@ theorem triangle_grad_orth_circulation (φ0 φ1 φ2 k : Int) :
   have hs := triangle_grad_telescopes φ0 φ1 φ2
   grind
 
-theorem helmholtz_triangle_energy (φ0 φ1 φ2 k : Int) :
+theorem triangle_grad_circulation_energy (φ0 φ1 φ2 k : Int) :
     ((φ1 - φ0) + k) * ((φ1 - φ0) + k)
       + ((φ2 - φ1) + k) * ((φ2 - φ1) + k)
       + ((φ0 - φ2) + k) * ((φ0 - φ2) + k)
@@ -552,13 +550,13 @@ theorem helmholtz_triangle_energy (φ0 φ1 φ2 k : Int) :
   have hs := triangle_grad_telescopes φ0 φ1 φ2
   grind
 
-theorem helmholtz_triangle_strict (φ0 φ1 φ2 k : Int) (hk : k ≠ 0) :
+theorem triangle_grad_circulation_strict (φ0 φ1 φ2 k : Int) (hk : k ≠ 0) :
     (φ1 - φ0) * (φ1 - φ0) + (φ2 - φ1) * (φ2 - φ1) + (φ0 - φ2) * (φ0 - φ2)
       < ((φ1 - φ0) + k) * ((φ1 - φ0) + k)
         + ((φ2 - φ1) + k) * ((φ2 - φ1) + k)
         + ((φ0 - φ2) + k) * ((φ0 - φ2) + k) := by
   refine Int.lt_of_sub_pos ?_
-  have hE := helmholtz_triangle_energy φ0 φ1 φ2 k
+  have hE := triangle_grad_circulation_energy φ0 φ1 φ2 k
   rw [hE]
   have hpos : 0 < 3 * (k * k) :=
     Int.mul_pos (Int.ofNat_lt.mpr (Nat.succ_pos 2)) (sq_pos_of_ne_zero hk)
@@ -584,7 +582,7 @@ theorem square_grad_orth_circulation (φ0 φ1 φ2 φ3 k : Int) :
   have hs := square_grad_telescopes φ0 φ1 φ2 φ3
   grind
 
-theorem helmholtz_square_energy (φ0 φ1 φ2 φ3 k : Int) :
+theorem square_grad_circulation_energy (φ0 φ1 φ2 φ3 k : Int) :
     ((φ1 - φ0) + k) * ((φ1 - φ0) + k)
       + ((φ2 - φ1) + k) * ((φ2 - φ1) + k)
       + ((φ3 - φ2) + k) * ((φ3 - φ2) + k)
@@ -596,7 +594,7 @@ theorem helmholtz_square_energy (φ0 φ1 φ2 φ3 k : Int) :
   have hs := square_grad_telescopes φ0 φ1 φ2 φ3
   grind
 
-theorem helmholtz_square_strict (φ0 φ1 φ2 φ3 k : Int) (hk : k ≠ 0) :
+theorem square_grad_circulation_strict (φ0 φ1 φ2 φ3 k : Int) (hk : k ≠ 0) :
     (φ1 - φ0) * (φ1 - φ0) + (φ2 - φ1) * (φ2 - φ1)
       + (φ3 - φ2) * (φ3 - φ2) + (φ0 - φ3) * (φ0 - φ3)
       < ((φ1 - φ0) + k) * ((φ1 - φ0) + k)
@@ -604,7 +602,7 @@ theorem helmholtz_square_strict (φ0 φ1 φ2 φ3 k : Int) (hk : k ≠ 0) :
         + ((φ3 - φ2) + k) * ((φ3 - φ2) + k)
         + ((φ0 - φ3) + k) * ((φ0 - φ3) + k) := by
   refine Int.lt_of_sub_pos ?_
-  have hE := helmholtz_square_energy φ0 φ1 φ2 φ3 k
+  have hE := square_grad_circulation_energy φ0 φ1 φ2 φ3 k
   rw [hE]
   have hpos : 0 < 4 * (k * k) :=
     Int.mul_pos (Int.ofNat_lt.mpr (Nat.succ_pos 3)) (sq_pos_of_ne_zero hk)
@@ -618,7 +616,7 @@ theorem helmholtz_square_strict (φ0 φ1 φ2 φ3 k : Int) (hk : k ≠ 0) :
   rw [hcancel]
   exact hpos
 
-/-! ## Curvature step: basin `0 < η L < 2`, cliff `η L > 2` -/
+/-! ## Deterministic scalar quadratic step: basin `0 < η L < 2`, cliff `η L > 2` -/
 
 /-- One damped curvature step multiplies the state by `(q - p) / q`.
 The quadratic gap is `p * (2 q - p) * x^2` on the cleared denominator `q^2`. -/
@@ -686,14 +684,14 @@ theorem scan_cycle_contracts (p q x : Int)
   rw [hE]
   exact Int.mul_pos hsum hmid
 
-/-- Inside the underdamped half `0 < r < p ≤ q` of one synchronous scan,
+/-- Inside the monotone, non-oscillating half `0 < r < p ≤ q` of one synchronous scan,
 the stiffer curvature multiplies energy by a strictly smaller square. -/
 theorem stiffer_mode_contracts_faster (r p q : Int)
-    (hr : 0 < r) (hstiff : r < p) (hunder : p ≤ q) :
+    (hr : 0 < r) (hstiff : r < p) (hmonotone : p ≤ q) :
     (q - p) * (q - p) < (q - r) * (q - r) ∧ (q - r) * (q - r) < q * q := by
-  have hrq : r < q := Int.lt_of_lt_of_le hstiff hunder
+  have hrq : r < q := Int.lt_of_lt_of_le hstiff hmonotone
   have hsoft : 0 < q - r := Int.sub_pos_of_lt hrq
-  have hstiffNonneg : 0 ≤ q - p := Int.sub_nonneg_of_le hunder
+  have hstiffNonneg : 0 ≤ q - p := Int.sub_nonneg_of_le hmonotone
   have horder : q - p < q - r := by
     simpa [Int.sub_eq_add_neg] using Int.add_lt_add_left (Int.neg_lt_neg hstiff) q
   have hsoftLt : q - r < q := by
@@ -703,10 +701,7 @@ theorem stiffer_mode_contracts_faster (r p q : Int)
     Int.mul_self_lt_mul_self (Int.le_of_lt hsoft) hsoftLt⟩
 
 /-
-Cleared 2 by 2 variance-preserving downdate.
-`a1 * a1` and `a2 * a2` are the signal squares. `1 - a1 * a1` and
-`1 - a2 * a2` are the matching noise squares. Every identity is a
-polynomial in those integers, so no denominator is left implicit.
+Integer polynomial identities motivated by a 2 by 2 variance-preserving formula. The unit constant is fixed at 1, and the variables are integers; nonnegative 1-a*a forces a in {-1,0,1}. No nondegenerate rational schedule, actual noise law or physical variance is formalized.
 -/
 
 theorem vp_bridge_diagonal (a a1 a2 : Int) :
@@ -906,7 +901,7 @@ theorem diag_shift_not_identically_zero (t : Int) (ht : t ≠ 0) :
   have h2 : ((t + 1) - t) * t * t + 2 * (0 : Int) * 0 * t = t * t := by grind
   exact ⟨by rw [h1]; exact hsq, by rw [h2]; exact hsq⟩
 
-theorem hadamard_gap_n3 (g00 g01 g02 g11 g12 g22 : Int) :
+theorem hadamard_gap_n3_identity (g00 g01 g02 g11 g12 g22 : Int) :
     let detH :=
       g00 * (g11 * g22 - g12 * g12)
         - g01 * (g01 * g22 - g12 * g02)

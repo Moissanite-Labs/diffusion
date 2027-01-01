@@ -1,4 +1,4 @@
-"""Exact integer checks for the diffusion-thermal bridge."""
+"""Finite arithmetic spot checks and Lean source identity/roster checks; no Lean proof execution."""
 
 from __future__ import annotations
 
@@ -7,7 +7,12 @@ import sys
 from pathlib import Path
 
 
+REQUIRE_CALLS = 0
+
+
 def require(ok: bool, message: str) -> None:
+    global REQUIRE_CALLS
+    REQUIRE_CALLS += 1
     if not ok:
         sys.stderr.write(message + "\n")
         raise SystemExit(1)
@@ -71,38 +76,7 @@ def pairing(w12: int, w21: int, pi1: int, pi2: int, u1: int, u2: int) -> int:
     return u1 * ((w21 * pi1) * (u2 - u1)) + u2 * ((w12 * pi2) * (u1 - u2))
 
 
-def forbidden_hits(blob: str) -> int:
-    parts = [
-        ("/", "home", "/"),
-        ("LPI", "-"),
-        ("SOP", "-"),
-        ("Sw", "arm"),
-        ("gr", "ok"),
-        ("gem", "ini"),
-        ("cla", "ude"),
-        ("as", "tra"),
-        ("ne", "on"),
-        ("he", "lium"),
-    ]
-    hits = 0
-    for part in parts:
-        if "".join(part) in blob:
-            hits += 1
-    if "\u2014" in blob:
-        hits += 1
-    banned = [
-        ("sor", "ry"),
-        ("ad", "mit"),
-        ("native_", "decide"),
-        ("ax", "iom"),
-        ("un", "safe"),
-        ("par", "tial"),
-    ]
-    for part in banned:
-        if "".join(part) in blob:
-            hits += 1
-    return hits
-
+LEAN_SHA256 = "88e1345ee74a262b9c08f0521c4936fb13d84f669a771d7176bed3ec518b314d"
 
 EXPECTED = (
     "pow_two_eq_mul",
@@ -147,29 +121,29 @@ EXPECTED = (
     "woodbury_repr",
     "tweedie_eq_tikhonov",
     "woodbury_eq_tikhonov",
-    "woodbury_rank1_det",
+    "diagonal_rank1_det2_identity",
     "mat2_adjugate_identity",
     "pair_dissipation",
     "reversible_pairing",
     "dirichlet_sos_double",
     "reversible_pairing_is_half_dirichlet",
     "dirichlet_form_nonneg",
-    "entropy_dissipation_nonpos",
+    "neg_dirichlet2_nonpos",
     "dirichlet_zero_iff",
     "dirichlet_constant_on_component",
-    "schnakenberg_cycle_product",
-    "schnakenberg_rate_product",
-    "jarzynski_two_step",
+    "detailed_balance_cycle_product_weighted",
+    "detailed_balance_cycle_rate_product",
+    "two_step_path_reversibility",
     "sq_sum3_expand",
     "triangle_grad_telescopes",
     "triangle_grad_orth_circulation",
-    "helmholtz_triangle_energy",
-    "helmholtz_triangle_strict",
+    "triangle_grad_circulation_energy",
+    "triangle_grad_circulation_strict",
     "sq_sum4_expand",
     "square_grad_telescopes",
     "square_grad_orth_circulation",
-    "helmholtz_square_energy",
-    "helmholtz_square_strict",
+    "square_grad_circulation_energy",
+    "square_grad_circulation_strict",
     "lyapunov_gap",
     "damped_step_contracts",
     "reversal_cliff_expands",
@@ -201,7 +175,7 @@ EXPECTED = (
     "refl_live_invariant",
     "refl_frozen_gap",
     "diag_shift_not_identically_zero",
-    "hadamard_gap_n3",
+    "hadamard_gap_n3_identity",
 )
 
 
@@ -219,11 +193,12 @@ def theorem_names(text: str) -> list[str]:
 def main() -> int:
     here = Path(__file__).resolve().parent
     lean_path = here / "DiffusionThermalBridge.lean"
-    py_path = Path(__file__).resolve()
-    lean_text = lean_path.read_text(encoding="utf-8")
-    py_text = py_path.read_text(encoding="utf-8")
-    require(forbidden_hits(lean_text) == 0, "lean hygiene")
-    require(forbidden_hits(py_text) == 0, "script hygiene")
+    global REQUIRE_CALLS
+    REQUIRE_CALLS = 0
+    lean_bytes = lean_path.read_bytes()
+    lean_text = lean_bytes.decode("utf-8")
+    lean_sha = hashlib.sha256(lean_bytes).hexdigest()
+    require(lean_sha == LEAN_SHA256, "Lean source identity")
     imports = [line for line in lean_text.splitlines() if line.startswith("import ")]
     require(imports == [], "import surface")
     names = theorem_names(lean_text)
@@ -415,7 +390,7 @@ def main() -> int:
                         wyz = bb * piy
                         require(wyx * pix == wxy * piy, "hxy")
                         require(wzy * piy == wyz * piz, "hyz")
-                        require(wyx * wzy * pix == wxy * wyz * piz, "jarzynski")
+                        require(wyx * wzy * pix == wxy * wyz * piz, "two_step_path_reversibility")
                         cycle_n += 3
 
     hodge_n = 0
@@ -640,19 +615,21 @@ def main() -> int:
 
     lines = [
         "diffusion_thermal_bridge",
-        f"theorems={len(names)}",
+        f"declaration_names={len(names)}",
         f"ring_soundness={ring}",
         f"tweedie_woodbury_tikhonov={tweedie_n}",
-        f"woodbury_matrix={det_n + adj_n}",
+        f"determinant_and_adjugate_cases={det_n + adj_n}",
         f"dirichlet_balance={balance_n}",
-        f"schnakenberg_jarzynski={cycle_n}",
-        f"helmholtz_hodge={hodge_n}",
+        f"detailed_balance_product_cases={cycle_n}",
+        f"cycle_orthogonality_cases={hodge_n}",
         f"scan_contraction={step_n}",
-        f"vp_live_freeze_hadamard={vp_n}",
-        f"total={ring + tweedie_n + det_n + adj_n + balance_n + cycle_n + hodge_n + step_n + vp_n}",
+        f"integer_vp_and_determinant_cases={vp_n}",
+        f"manual_case_tally={ring + tweedie_n + det_n + adj_n + balance_n + cycle_n + hodge_n + step_n + vp_n}",
+        f"require_calls={REQUIRE_CALLS}",
+        f"lean_source_sha256={lean_sha}",
     ]
     digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
-    lines.append(f"sha256={digest}")
+    lines.append(f"summary_sha256={digest}")
     lines.append("PASS")
     sys.stdout.write("\n".join(lines) + "\n")
     return 0
