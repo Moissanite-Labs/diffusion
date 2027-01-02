@@ -27,6 +27,10 @@ for mode in normal optimized warnings; do
     check_suite relaminarization_diffusion_operators 73 '^RELAM_PASS=73$' "${flags[@]}"
     check_suite silicon_mirror_diffusion 49 '^SILICON_PASS=49$' "${flags[@]}"
     printf '%s: 420/420 exact-rational checks PASS\n' "$mode"
+    output=$(python3 "${flags[@]}" verifiers/arnold_sdiff_rrns_diffusion/verify_arnold_sdiff_rrns_stdlib.py)
+    grep -Eq '^    "checks_failed": 0,$' <<< "$output"
+    grep -Eq '^    "traps_fired": 6,$' <<< "$output"
+    printf '%s: arnold_sdiff_rrns_diffusion 5/5 checks, 6/6 traps PASS\n' "$mode"
 done
 
 export OMP_DYNAMIC=false
