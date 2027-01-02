@@ -27,6 +27,11 @@ for mode in normal optimized warnings; do
     check_suite relaminarization_diffusion_operators 73 '^RELAM_PASS=73$' "${flags[@]}"
     check_suite silicon_mirror_diffusion 49 '^SILICON_PASS=49$' "${flags[@]}"
     printf '%s: 420/420 exact-rational checks PASS\n' "$mode"
+    output=$(python3 "${flags[@]}" studies/s3_flow_surgery_schirokauer_dyson/verify_s3_flow_surgery_schirokauer_dyson.py)
+    grep -Eq '"checks_passed": 6,' <<< "$output"
+    grep -Eq '"traps_passed": 7,' <<< "$output"
+    grep -Eq '"all_pass": true,' <<< "$output"
+    printf '%s: s3_flow_surgery_schirokauer_dyson 6/6 checks, 7/7 traps PASS\n' "$mode"
 done
 
 export OMP_DYNAMIC=false
